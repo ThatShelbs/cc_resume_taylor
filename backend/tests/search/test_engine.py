@@ -15,7 +15,8 @@ from resume_taylor.search.http import Client
 from resume_taylor.search.prefs import Preferences
 from resume_taylor.search.routes import RouteBook
 
-NOW = datetime(2026, 11, 16, tzinfo=timezone.utc)
+# The run itself reads the real clock, so the fixtures are relative to it (fixed dates go stale).
+NOW = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def iso(days_ago: int) -> str:

@@ -3,6 +3,7 @@ page), reading postings from real on-page links, robots.txt, and keeping the car
 every route and posting. Offline: a mock HTTP transport and a fake headless renderer."""
 
 import json
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -141,7 +142,7 @@ def test_search_run_links_every_posting_to_the_company_careers_page(tmp_path, mo
 
     monkeypatch.setattr(claude_mod, "ask", lambda *a, **k: None)
     job = {"id": 11, "title": "Director of Operations", "absolute_url": "https://job-boards.greenhouse.io/initech/jobs/11",
-           "location": {"name": "Chicago, IL"}, "first_published": "2026-11-15T00:00:00Z", "content": "<p>Lead ops.</p>"}
+           "location": {"name": "Chicago, IL"}, "first_published": (datetime.now(timezone.utc) - timedelta(days=2)).isoformat(), "content": "<p>Lead ops.</p>"}
     c = client_for({"www.initech.test/careers": '<a href="https://boards.greenhouse.io/initech">Jobs</a>',
                     "boards-api.greenhouse.io/v1/boards/initech/jobs": {"jobs": [job]},
                     "boards-api.greenhouse.io/v1/boards/initech/jobs/11": job})
