@@ -143,6 +143,7 @@ export interface ResumeResult {
   education: EducationEntry[];
   experience: ExperienceEntry[];
   skills: string[];
+  skill_groups?: { label: string; skills: string[] }[] | null;
   cover_letter: Bullet[] | null;
   coverage?: { covered: string[]; missing: string[] };
   page_count?: number | null;
