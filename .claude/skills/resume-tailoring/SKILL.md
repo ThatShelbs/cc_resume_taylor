@@ -206,9 +206,15 @@ outcomes, tools in context) are what set a summary apart.
 - From everything the candidate genuinely has, select the 20-30 skills most relevant to
   this specific posting, plus a few strong bonus skills the posting does not ask for but
   that a recruiter would still be glad to see. This is a scannable list a recruiter skims
-  in seconds, not an exhaustive inventory. Do not dump every possible skill in. Ordering
-  does not matter; a later step puts the skills the posting names first, then the rest
-  alphabetically.
+  in seconds, not an exhaustive inventory. Do not dump every possible skill in.
+- Group the skills under exactly 5 headlines written for this posting, one line per
+  headline in the form `**Headline:** skill, skill, skill`. A headline names an area of
+  the role in 2-6 Title Case words (e.g. "Causal Inference & Experimentation", "Leading
+  High Performing Analytics Teams", "Data Science & ML"); borrow the posting's own
+  vocabulary when the candidate genuinely has that area. Put every skill under exactly one
+  headline, aim for a balanced spread, and put the headline most central to the posting
+  first. Do not use "Other", "Miscellaneous" or "Additional Skills" as a headline. Within
+  a headline, order does not matter; a later step alphabetizes each list.
 
 ## Writing style (sound like a person, not a template)
 

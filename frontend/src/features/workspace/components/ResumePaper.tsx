@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Draft } from "../draft";
+import { reconcileSkillGroups } from "../skillGroups";
 import type { TemplateKey } from "@/lib/api/types";
 
 const PAGE_W = 816; // 8.5in at 96dpi
@@ -41,12 +42,12 @@ const LOOKS: Record<TemplateKey, Look> = {
   modern: {
     font: "Arial, Helvetica, sans-serif", body: 10, name: 24, contact: 9, section: 11, entry: 10,
     ink: "#0F5E63", accent: "#0F5E63", muted: "#555B66", rule: "#C9D3D6", marginTB: 0.6, marginLR: 0.7,
-    nameAlign: "left", nameSmallCaps: false, sectionCase: "none", titleFirst: true, skillsSep: " | ", gap: 0.95,
+    nameAlign: "left", nameSmallCaps: false, sectionCase: "none", titleFirst: true, skillsSep: ", ", gap: 0.95,
   },
   compact: {
     font: "Cambria, Georgia, 'Times New Roman', serif", body: 10, name: 18, contact: 9, section: 10.5, entry: 9.5,
     ink: "#1A1A1A", accent: "#1A1A1A", muted: "#4A4A4A", rule: "#1A1A1A", marginTB: 0.5, marginLR: 0.6,
-    nameAlign: "center", nameSmallCaps: true, sectionCase: "smallcaps", titleFirst: false, skillsSep: " | ", gap: 0.6,
+    nameAlign: "center", nameSmallCaps: true, sectionCase: "smallcaps", titleFirst: false, skillsSep: ", ", gap: 0.6,
   },
 };
 
@@ -54,6 +55,7 @@ const pt = (n: number) => `${(n * 4) / 3}px`;
 
 export function ResumePaper({ draft, template }: { draft: Draft; template: TemplateKey }) {
   const L = LOOKS[template] ?? LOOKS.classic;
+  const skillGroups = reconcileSkillGroups(draft.skill_groups, draft.skills ?? []);
   const wrap = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.7);
@@ -177,7 +179,16 @@ export function ResumePaper({ draft, template }: { draft: Draft; template: Templ
           {!!draft.skills?.length && (
             <>
               <div style={sectionStyle}>Skills</div>
-              <p style={{ margin: 0 }}>{draft.skills.join(L.skillsSep)}</p>
+              {skillGroups ? (
+                skillGroups.map((g) => (
+                  <div key={g.label} style={{ marginBottom: 4 }}>
+                    <div style={{ fontWeight: 700 }}>{g.label}</div>
+                    <p style={{ margin: 0 }}>{g.skills.join(L.skillsSep)}</p>
+                  </div>
+                ))
+              ) : (
+                <p style={{ margin: 0 }}>{draft.skills.join(L.skillsSep)}</p>
+              )}
             </>
           )}
         </div>

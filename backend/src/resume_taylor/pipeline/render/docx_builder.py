@@ -227,10 +227,12 @@ def build_docx(data: dict, out_path: Path, template: str | None = None) -> None:
         add_heading("Skills")
         if data.get("skill_groups"):
             for group in data["skill_groups"]:
-                p = d.add_paragraph()
-                p.add_run(f"{group['label']}: ").bold = True
-                p.add_run(spec.skills_separator.join(group["skills"]))
-                p.paragraph_format.space_after = Pt(1)
+                head = d.add_paragraph()
+                head.add_run(group["label"]).bold = True
+                head.paragraph_format.space_after = Pt(0)
+                head.paragraph_format.keep_with_next = True
+                body = d.add_paragraph(spec.skills_separator.join(group["skills"]))
+                body.paragraph_format.space_after = Pt(4)
         else:
             d.add_paragraph(spec.skills_separator.join(data["skills"]))
 
