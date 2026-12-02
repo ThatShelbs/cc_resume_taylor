@@ -118,10 +118,10 @@ export function TailorDialog({
                 </label>
                 <label className="flex items-center justify-between gap-4">
                   <span>
-                    Interview me first
+                    Start with an Experience Check-In
                     <span className="block text-xs text-muted-foreground">A few questions about this role to surface real experience.</span>
                   </span>
-                  <Switch checked={effectiveInterview} onCheckedChange={setInterview} aria-label="Interview me before generating" />
+                  <Switch checked={effectiveInterview} onCheckedChange={setInterview} aria-label="Start with an Experience Check-In" />
                 </label>
               </div>
             </>
@@ -138,7 +138,7 @@ export function TailorDialog({
                 </Button>
                 {effectiveInterview ? (
                   <Button variant="gradient" onClick={() => create.mutate("interview")} loading={create.isPending}>
-                    <MessageSquareQuote /> Interview, then generate
+                    <MessageSquareQuote /> Check in, then generate
                   </Button>
                 ) : (
                   <Button variant="gradient" onClick={() => create.mutate("generate")} loading={create.isPending}>

@@ -1,6 +1,6 @@
 """Posting analysis: the requirement map, acronym pairing, and the claim audit."""
 
-from resume_taylor.pipeline.posting_analysis import (
+from job_taylor.pipeline.posting_analysis import (
     apply_acronym_pairs,
     audit_requirements,
     build_requirement_map,

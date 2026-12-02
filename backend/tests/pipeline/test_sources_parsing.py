@@ -6,10 +6,10 @@ import docx
 import make_examples
 import pytest
 
-from resume_taylor.pipeline.factbank import load_fact_bank
-from resume_taylor.pipeline.parsing import parse_applicant_info, parse_prior_resume, parse_profile_skills
-from resume_taylor.pipeline.runtime import WARNINGS
-from resume_taylor.pipeline.sources import JOB_POSTING_EXTS, find_latest, read_input_text
+from job_taylor.pipeline.factbank import load_fact_bank
+from job_taylor.pipeline.parsing import parse_applicant_info, parse_prior_resume, parse_profile_skills
+from job_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.sources import JOB_POSTING_EXTS, find_latest, read_input_text
 
 
 def test_find_latest_uses_mtime(tmp_path):

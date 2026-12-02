@@ -4,9 +4,9 @@ import shutil
 
 import pytest
 
-from resume_taylor.api.storage.paths import Paths
-from resume_taylor.sample_data import demo_data
-from resume_taylor.search import render
+from job_taylor.api.storage.paths import Paths
+from job_taylor.sample_data import demo_data
+from job_taylor.search import render
 from support import DENY_FIXTURE, write_docx
 
 

@@ -63,7 +63,7 @@ experience and strong stakeholder management skills.
 """
 
 FACT_BANK = """\
-# Example fact bank. See resume-taylor-facts (pipeline/build_fact_bank.py) for how a real one is drafted.
+# Example fact bank. See job-taylor-facts (pipeline/build_fact_bank.py) for how a real one is drafted.
 facts:
 - id: F001
   employer: Northwind Traders

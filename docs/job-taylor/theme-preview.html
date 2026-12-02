@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Taylor · Theme preview</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="visual.css">
+  <link rel="stylesheet" href="theme/job-taylor-theme.css">
+  <style>
+    .frame { min-height: 100vh; padding: 44px 24px; }
+    .content { max-width: 880px; margin: auto; }
+    header, .controls, .identity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    header { justify-content: space-between; margin-bottom: 34px; }
+    .identity img { width: 36px; }
+    .identity strong { font-size: 19px; letter-spacing: -.04em; }
+    .identity em { font-family: var(--jt-display); color: hsl(var(--primary)); }
+    h1 { margin: 0 0 3px; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.055em; font-weight: 690; }
+    .subtitle { margin-bottom: 22px; }
+    .controls input { flex: 1 1 180px; }
+    .jt-card { margin-top: 16px; }
+    .jt-card h2 { margin: 4px 0; font-size: 22px; }
+    .jt-card p { margin-bottom: 13px; }
+    .states { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 20px; }
+    .state { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 680; }
+    .success { background: hsl(var(--success)); color: hsl(var(--success-foreground)); }
+    .info { background: hsl(var(--info)); color: hsl(var(--info-foreground)); }
+    .warning { background: hsl(var(--warning)); color: hsl(var(--warning-foreground)); }
+    .error { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+    #notice { min-height: 1.5em; margin-top: 9px; }
+    @media (max-width: 480px) { .frame { padding: 24px 16px; } header { margin-bottom: 24px; } }
+  </style>
+</head>
+<body>
+  <main class="frame" data-job-taylor="system">
+    <div class="content">
+      <header>
+        <div class="identity"><img src="icons/app-icon.svg" alt=""><strong>Job <em>Taylor</em></strong></div>
+        <label>Theme <select class="jt-input" id="mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      </header>
+      <h1>Discover</h1>
+      <p class="jt-meta subtitle">Preview the proposed Job Taylor theme with fictional postings.</p>
+      <form class="controls" id="search" role="search">
+        <input class="jt-input" id="query" type="search" aria-label="Filter sample postings" placeholder="Filter sample postings">
+        <button class="jt-button" type="submit">Find jobs</button>
+      </form>
+      <p id="notice" class="jt-meta" role="status"></p>
+      <article class="jt-card">
+        <span class="jt-meta">Northline Studio · Remote</span>
+        <h2>Operations Analyst</h2>
+        <p>Review the posting and tailor a resume using your relevant experience.</p>
+        <button class="jt-button save" type="button" aria-pressed="false">Save role</button>
+      </article>
+      <article class="jt-card">
+        <span class="jt-meta">Juniper Works · Hybrid</span>
+        <h2>Product Designer</h2>
+        <p>Explore company context and check the original posting.</p>
+        <button class="jt-button save" type="button" aria-pressed="false">Save role</button>
+      </article>
+      <div class="states" aria-label="Example statuses">
+        <span class="state success">Saved</span><span class="state info">Source available</span>
+        <span class="state warning">Needs review</span><span class="state error">Source unavailable</span>
+      </div>
+    </div>
+  </main>
+  <script>
+    const mode = document.querySelector("#mode");
+    const preview = document.querySelector("[data-job-taylor]");
+    const results = Array.from(document.querySelectorAll(".jt-card"));
+    const notice = document.querySelector("#notice");
+    mode.addEventListener("change", () => { preview.dataset.jobTaylor = mode.value; });
+    document.querySelector("#search").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const query = document.querySelector("#query").value.trim().toLowerCase();
+      results.forEach((result) => { result.hidden = !result.textContent.toLowerCase().includes(query); });
+      const count = results.filter((result) => !result.hidden).length;
+      notice.textContent = count === 1 ? "1 sample posting" : count + " sample postings";
+    });
+    document.querySelectorAll(".save").forEach((button) => {
+      button.addEventListener("click", () => {
+        const saved = button.getAttribute("aria-pressed") === "true";
+        button.setAttribute("aria-pressed", String(!saved));
+        notice.textContent = saved ? "Role removed from saved jobs." : "Role saved for this preview.";
+      });
+    });
+  </script>
+</body>
+</html>
+

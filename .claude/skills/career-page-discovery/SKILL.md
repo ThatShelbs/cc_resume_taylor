@@ -1,6 +1,6 @@
 ---
 name: career-page-discovery
-description: Rules for finding a company's official careers page and applicant-tracking board, and for sweeping job boards for leads that are then traced back to the company's own posting. Use when resolving how to pull postings from a company. `python -m resume_taylor.search` loads this file's body verbatim as the system prompt for those web-search calls.
+description: Rules for finding a company's official careers page and applicant-tracking board, and for sweeping job boards for leads that are then traced back to the company's own posting. Use when resolving how to pull postings from a company. `python -m job_taylor.search` loads this file's body verbatim as the system prompt for those web-search calls.
 ---
 
 # Career page discovery and board sweep

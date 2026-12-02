@@ -3,9 +3,9 @@ a fake page source (no Chrome, no network)."""
 
 from datetime import datetime, timezone
 
-from resume_taylor.search.browser import driver, sites
-from resume_taylor.search.browser.session import Page
-from resume_taylor.search.browser.state import RUN_BUDGET, AccountState, new_usage, tripped
+from job_taylor.search.browser import driver, sites
+from job_taylor.search.browser.session import Page
+from job_taylor.search.browser.state import RUN_BUDGET, AccountState, new_usage, tripped
 
 T0 = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
 
@@ -167,9 +167,9 @@ def test_run_search_uses_connected_account_and_skips_unconnected(tmp_path, monke
 
     import httpx
 
-    from resume_taylor.search import claude as claude_mod
-    from resume_taylor.search import run
-    from resume_taylor.search.http import Client
+    from job_taylor.search import claude as claude_mod
+    from job_taylor.search import run
+    from job_taylor.search.http import Client
 
     monkeypatch.setattr(claude_mod, "ask", lambda *a, **k: None)
     st = AccountState(tmp_path / "accounts.json")

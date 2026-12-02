@@ -1,4 +1,4 @@
-"""Build backend/src/resume_taylor/resources/us_places.csv.gz from the US Census Gazetteer.
+"""Build backend/src/job_taylor/resources/us_places.csv.gz from the US Census Gazetteer.
 
 The job search's distance rule works with a small built-in list of major cities and suburbs.
 This optional script extends it to every US place, so a radius check can place small towns.
@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 URL = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip"
-OUT = Path(__file__).resolve().parents[1] / "backend" / "src" / "resume_taylor" / "resources" / "us_places.csv.gz"
+OUT = Path(__file__).resolve().parents[1] / "backend" / "src" / "job_taylor" / "resources" / "us_places.csv.gz"
 SUFFIX = re.compile(r"\s+(city|town|village|borough|municipality|CDP|city and borough|urban county)$", re.I)
 
 

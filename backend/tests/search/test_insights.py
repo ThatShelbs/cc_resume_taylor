@@ -1,4 +1,4 @@
-from resume_taylor.search.insights import posting_insights_text
+from job_taylor.search.insights import posting_insights_text
 
 POSTING = {
     "fit": {"angle": "Led launch analytics at scale (F003).", "gaps": ["Pharma launches"],

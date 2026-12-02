@@ -57,7 +57,7 @@ export default function SettingsPage() {
     return (
       <div className="mx-auto max-w-lg px-6 pt-24 text-center">
         <Power className="mx-auto size-8 text-muted-foreground" />
-        <h1 className="mt-4 text-xl font-semibold">Resume Taylor has stopped</h1>
+        <h1 className="mt-4 text-xl font-semibold">Job Taylor has stopped</h1>
         <p className="mt-2 text-sm text-muted-foreground">You can close this tab. Run the launcher again whenever you need it.</p>
       </div>
     );
@@ -135,8 +135,8 @@ export default function SettingsPage() {
           <Row title="Cover letter by default" description="New projects start with the cover letter switched on.">
             <Switch checked={form.cover_letter_default} onCheckedChange={(v) => setForm({ ...form, cover_letter_default: v })} aria-label="Cover letter by default" />
           </Row>
-          <Row title="Interview by default" description="New projects start with the short pre-generation interview switched on.">
-            <Switch checked={form.interview_default} onCheckedChange={(v) => setForm({ ...form, interview_default: v })} aria-label="Interview by default" />
+          <Row title="Experience Check-In by default" description="New projects start with the short Experience Check-In (a few questions before generating) switched on.">
+            <Switch checked={form.interview_default} onCheckedChange={(v) => setForm({ ...form, interview_default: v })} aria-label="Experience Check-In by default" />
           </Row>
           <Row title="Default template" description="Used for new projects. Each project can switch anytime.">
             <TemplatePicker size="sm" value={form.default_template as TemplateKey} onChange={(t) => setForm({ ...form, default_template: t })} />
@@ -193,7 +193,7 @@ export default function SettingsPage() {
             </Button>
           </div>
         </Row>
-        <Row title="About" description={`Resume Taylor ${system?.version ?? ""}`}>
+        <Row title="About" description={`Job Taylor ${system?.version ?? ""}`}>
           <div className="flex flex-wrap gap-2">
             <Button asChild size="sm" variant="outline">
               <a href={withToken("/api/docs")} target="_blank" rel="noreferrer">
@@ -201,7 +201,7 @@ export default function SettingsPage() {
               </a>
             </Button>
             <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => setQuit(true)}>
-              <Power /> Quit Resume Taylor
+              <Power /> Quit Job Taylor
             </Button>
           </div>
         </Row>
@@ -210,7 +210,7 @@ export default function SettingsPage() {
 
       <AlertDialog open={quit} onOpenChange={setQuit}>
         <AlertDialogContent
-          title="Quit Resume Taylor?"
+          title="Quit Job Taylor?"
           description="This stops the local server. Any running generation is stopped too. Start it again from the launcher."
           confirmLabel="Quit"
           destructive

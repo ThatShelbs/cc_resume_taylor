@@ -8,12 +8,12 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search import crosswalk, dedupe, discovery, filters, freshness, geo, normalize, run, score
-from resume_taylor.search.connectors import ashby, careers_page, greenhouse, lever, workday
-from resume_taylor.search.http import Client
-from resume_taylor.search.prefs import Preferences
-from resume_taylor.search.routes import RouteBook
+from job_taylor.search import claude as claude_mod
+from job_taylor.search import crosswalk, dedupe, discovery, filters, freshness, geo, normalize, run, score
+from job_taylor.search.connectors import ashby, careers_page, greenhouse, lever, workday
+from job_taylor.search.http import Client
+from job_taylor.search.prefs import Preferences
+from job_taylor.search.routes import RouteBook
 
 # The run itself reads the real clock, so the fixtures are relative to it (fixed dates go stale).
 NOW = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)

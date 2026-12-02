@@ -1,5 +1,5 @@
-from resume_taylor.search.prefs import Preferences
-from resume_taylor.search.relevance import RoleFamily, function_words
+from job_taylor.search.prefs import Preferences
+from job_taylor.search.relevance import RoleFamily, function_words
 
 
 def test_function_words_drop_level_and_filler():

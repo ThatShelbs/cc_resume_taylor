@@ -223,7 +223,7 @@ export default function DiscoverPage() {
           <div className="flex shrink-0 items-center gap-2">
             <Button asChild variant="outline" size="sm"><Link to={ROUTES.jobSearchPreferences}><SlidersHorizontal /> Edit</Link></Button>
             <Button variant="gradient" onClick={refresh} loading={starting && !running} disabled={busy}>
-              <RefreshCw /> {runs.length ? "Refresh" : "Find roles"}
+              <RefreshCw /> {runs.length ? "Refresh" : "Find jobs"}
             </Button>
           </div>
         </div>
@@ -268,8 +268,8 @@ export default function DiscoverPage() {
       {shown.length === 0 ? (
         <EmptyState
           icon={Sparkles}
-          title={busy ? "Searching..." : activeFilters && base.length ? "No postings match these filters" : "No results yet"}
-          description={activeFilters && base.length ? "Turn a filter off to see the rest." : "Press Find roles to see the best postings from company career pages, ranked by fit and freshness."}
+          title={busy ? "Searching job boards and company career pages..." : activeFilters && base.length ? "No openings match these filters" : "No results yet"}
+          description={activeFilters && base.length ? "Try a broader title or location, or turn a filter off to see the rest." : "Press Find jobs to search company career pages and job boards. Results are ranked by fit and freshness."}
         />
       ) : (
         <div className="grid gap-3">

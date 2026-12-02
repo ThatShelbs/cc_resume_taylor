@@ -1,6 +1,6 @@
 """The interview preparation step: which skills to confirm, and tolerant question parsing."""
 
-from resume_taylor.pipeline import interview
+from job_taylor.pipeline import interview
 
 
 def test_skill_checks_list_hard_gaps_first_and_skip_covered_terms():

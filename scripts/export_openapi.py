@@ -6,10 +6,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from resume_taylor.api.main import create_app
-from resume_taylor.api.services.jobs import JobManager
-from resume_taylor.api.storage.paths import Paths
-from resume_taylor.layout import FRONTEND_DIR, REPO_ROOT
+from job_taylor.api.main import create_app
+from job_taylor.api.services.jobs import JobManager
+from job_taylor.api.storage.paths import Paths
+from job_taylor.layout import FRONTEND_DIR, REPO_ROOT
 
 
 def main() -> None:

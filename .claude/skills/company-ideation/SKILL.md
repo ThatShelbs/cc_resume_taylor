@@ -1,6 +1,6 @@
 ---
 name: company-ideation
-description: Rules for suggesting target companies for a job search from a candidate's real history (or, with no resume yet, their stated preferences). Use when building or reviewing a target-company list. `python -m resume_taylor.search.suggest` and the open job search load this file's body verbatim as the system prompt.
+description: Rules for suggesting target companies for a job search from a candidate's real history (or, with no resume yet, their stated preferences). Use when building or reviewing a target-company list. `python -m job_taylor.search.suggest` and the open job search load this file's body verbatim as the system prompt.
 ---
 
 # Company ideation

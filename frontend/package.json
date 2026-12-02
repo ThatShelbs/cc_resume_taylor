@@ -1,12 +1,12 @@
 {
-  "name": "resume-taylor",
+  "name": "job-taylor",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
-  "description": "Resume Taylor: the React front end of the local web app",
+  "description": "Job Taylor: the React front end of the local web app",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

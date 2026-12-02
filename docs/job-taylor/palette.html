@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Taylor · Color palette</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="visual.css">
+  <style>
+    main { max-width: 1120px; margin: auto; padding: 42px 48px 48px; background: var(--paper); }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 18px; border-bottom: 1px solid #cbd6ce; padding-bottom: 20px; margin-bottom: 28px; }
+    header img { width: 154px; }
+    h1 { font-size: clamp(1.55rem, 5vw, 2.5rem); letter-spacing: -.06em; }
+    h2 { margin: 26px 0 12px; font-size: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    figure { margin: 0; min-width: 0; }
+    .chip { height: 76px; background: var(--swatch); border: 1px solid #101e2725; border-radius: 7px; }
+    figcaption { margin-top: 6px; font-size: 13px; }
+    code { font-size: 12px; color: #445554; }
+    small { display: block; color: #445554; font-size: 11px; }
+    .semantic { background: #f0f1eb; border: 1px solid #ccd5cf; border-radius: 12px; padding: 6px 14px 14px; margin-top: 22px; }
+    .semantic h2 { margin-top: 6px; }
+    .pair { border: 1px solid #101e2738; border-radius: 7px; background: var(--swatch); color: var(--ink); padding: 8px; font-size: 12px; font-weight: 680; }
+    .pair span { display: block; font: 10px/1.6 ui-monospace, monospace; }
+    @media (max-width: 730px) { main { padding: 24px; } .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 390px) { header { flex-wrap: wrap; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Color palette</h1><img src="logos/lockup-primary.svg" alt="Job Taylor"></header>
+    <section>
+      <h2>Core swatches</h2>
+      <div class="grid">
+        <figure><div class="chip" style="--swatch:#101E27" aria-hidden="true"></div><figcaption><b>Deep Spruce</b><br><code>#101E27</code><small>Anchor, tile, dark canvas</small></figcaption></figure>
+        <figure><div class="chip" style="--swatch:#F7F5EF" aria-hidden="true"></div><figcaption><b>Warm Paper</b><br><code>#F7F5EF</code><small>Light canvas, reverse type</small></figcaption></figure>
+        <figure><div class="chip" style="--swatch:#14665F" aria-hidden="true"></div><figcaption><b>Pine Teal</b><br><code>#14665F</code><small>Light-mode action</small></figcaption></figure>
+        <figure><div class="chip" style="--swatch:#76D8BB" aria-hidden="true"></div><figcaption><b>Sea Glass</b><br><code>#76D8BB</code><small>Dark-mode action, thread</small></figcaption></figure>
+        <figure><div class="chip" style="--swatch:#E9B96D" aria-hidden="true"></div><figcaption><b>Stage Brass</b><br><code>#E9B96D</code><small>Needle, editorial highlight</small></figcaption></figure>
+        <figure><div class="chip" style="--swatch:#B8A9DB" aria-hidden="true"></div><figcaption><b>Dusk Lilac</b><br><code>#B8A9DB</code><small>Occasional editorial accent</small></figcaption></figure>
+      </div>
+    </section>
+    <section class="semantic">
+      <h2>Light · UI pairs</h2>
+      <div class="grid">
+        <div class="pair" style="--swatch:#F7F5EF;--ink:#17282F">Canvas<span>#F7F5EF</span><span>#17282F</span></div>
+        <div class="pair" style="--swatch:#14665F;--ink:#FFFFFF">Action<span>#14665F</span><span>#FFFFFF</span></div>
+        <div class="pair" style="--swatch:#226448;--ink:#FFFFFF">Success<span>#226448</span><span>#FFFFFF</span></div>
+        <div class="pair" style="--swatch:#825114;--ink:#FFFFFF">Warning<span>#825114</span><span>#FFFFFF</span></div>
+        <div class="pair" style="--swatch:#275E83;--ink:#FFFFFF">Info<span>#275E83</span><span>#FFFFFF</span></div>
+        <div class="pair" style="--swatch:#9E302D;--ink:#FFFFFF">Error<span>#9E302D</span><span>#FFFFFF</span></div>
+      </div>
+    </section>
+    <section class="semantic">
+      <h2>Dark · UI pairs</h2>
+      <div class="grid">
+        <div class="pair" style="--swatch:#101E27;--ink:#F7F5EF">Canvas<span>#101E27</span><span>#F7F5EF</span></div>
+        <div class="pair" style="--swatch:#76D8BB;--ink:#102C27">Action<span>#76D8BB</span><span>#102C27</span></div>
+        <div class="pair" style="--swatch:#8ED8AA;--ink:#102C20">Success<span>#8ED8AA</span><span>#102C20</span></div>
+        <div class="pair" style="--swatch:#E9B96D;--ink:#352306">Warning<span>#E9B96D</span><span>#352306</span></div>
+        <div class="pair" style="--swatch:#A9D6F3;--ink:#132D3E">Info<span>#A9D6F3</span><span>#132D3E</span></div>
+        <div class="pair" style="--swatch:#F5A29A;--ink:#3B1412">Error<span>#F5A29A</span><span>#3B1412</span></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

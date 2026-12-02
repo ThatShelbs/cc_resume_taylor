@@ -97,7 +97,7 @@ export function WorkspaceHeader({
         {hasDraft && (
           <Tooltip content="Answer a few questions about this role, then regenerate with what you share">
             <Button variant="outline" onClick={onInterview} disabled={running || blockedInputs}>
-              <MessageSquareQuote /> Improve with interview
+              <MessageSquareQuote /> Experience Check-In
             </Button>
           </Tooltip>
         )}

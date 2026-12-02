@@ -1,11 +1,11 @@
 """The cover letter validation, keyword coverage, and the tailoring report."""
 
-from resume_taylor.config import COVER_LETTER_SKILL_PATH
-from resume_taylor.pipeline.cover_letter import validate_cover_letter
-from resume_taylor.pipeline.coverage import keyword_coverage
-from resume_taylor.pipeline.prompts import load_skill
-from resume_taylor.pipeline.report import write_report
-from resume_taylor.pipeline.runtime import WARNINGS
+from job_taylor.config import COVER_LETTER_SKILL_PATH
+from job_taylor.pipeline.cover_letter import validate_cover_letter
+from job_taylor.pipeline.coverage import keyword_coverage
+from job_taylor.pipeline.prompts import load_skill
+from job_taylor.pipeline.report import write_report
+from job_taylor.pipeline.runtime import WARNINGS
 
 
 def test_validate_cover_letter(bank):

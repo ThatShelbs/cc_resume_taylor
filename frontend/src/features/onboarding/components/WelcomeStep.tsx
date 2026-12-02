@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, LineChart, Search, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { BeadBracelet } from "@/components/shared/brand";
+import { ThreadRule } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api } from "@/lib/api/client";
@@ -22,16 +22,16 @@ export function WelcomeStep({ onNext }: { onNext: () => void }) {
     onError: (e: Error) => toast.error(e.message),
   });
   const points = [
-    { icon: FileText, title: "Your real history, nothing else", text: "Every bullet is selected and rephrased from your own resume and profile. Titles, employers, and dates are copied exactly." },
-    { icon: ShieldCheck, title: "Checked before it's written", text: "Numbers are verified against your materials, bullets cite their facts, and a never-claim list blocks overreach." },
-    { icon: Sparkles, title: "Tailored to each posting", text: "Emphasis, ordering, and wording follow the job you paste, using your Claude subscription. Nothing leaves this computer otherwise." },
+    { icon: Search, title: "Find roles worth applying to", text: "Agentic searches across company career pages and job boards, scored against your real experience with quoted evidence." },
+    { icon: FileText, title: "Tailor truthfully", text: "Every bullet comes from your own resume and profile, numbers are checked, and an optional Experience Check-In fills real gaps." },
+    { icon: LineChart, title: "Track every outcome", text: "Follow each posting from prospect to offer and see which resumes earn interviews. Your data stays on this computer." },
   ];
   return (
     <div>
-      <BeadBracelet text="tailored" className="mb-5" />
-      <StepHeader eyebrow="Welcome to Resume Taylor" title="Truthful resumes, tailored to every job">
-        Setup takes about two minutes: upload the resume you already have, confirm your profile, and you're ready to paste your first
-        job posting.
+      <ThreadRule className="mb-5" />
+      <StepHeader eyebrow="Welcome to Job Taylor" title="Find the role. Tailor your story.">
+        Job Taylor searches the web for roles worth your time, tailors your real experience to each one, and tracks every application
+        to an outcome. Setup takes about two minutes: upload the resume you already have and confirm your profile.
       </StepHeader>
       <div className="grid gap-3 sm:grid-cols-3">
         {points.map(({ icon: Icon, title, text }) => (

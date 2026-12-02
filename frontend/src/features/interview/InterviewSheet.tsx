@@ -101,7 +101,7 @@ export function InterviewSheet({
       <SheetContent className="sm:max-w-2xl" aria-describedby={undefined}>
         <div className="border-b px-6 py-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <MessageSquareQuote className="size-5 text-primary" /> A few quick questions
+            <MessageSquareQuote className="size-5 text-primary" /> Experience Check-In
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Answer only what is true. Short answers are fine, and anything you skip is left out. What you share is saved so your next
@@ -118,7 +118,7 @@ export function InterviewSheet({
 
           {failed && (
             <Callout tone="warning" title="Couldn't prepare questions">
-              {startError ?? job?.hint ?? job?.error ?? "Something went wrong."} You can still generate without the interview.
+              {startError ?? job?.hint ?? job?.error ?? "Something went wrong."} You can still generate without the check-in.
             </Callout>
           )}
 

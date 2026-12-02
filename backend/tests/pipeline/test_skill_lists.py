@@ -1,6 +1,6 @@
 import pytest
 
-from resume_taylor.pipeline.skill_lists import (
+from job_taylor.pipeline.skill_lists import (
     _split_skill_items,
     clean_skill_label,
     extract_skills_from_draft,

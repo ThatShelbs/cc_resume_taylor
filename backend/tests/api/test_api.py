@@ -5,7 +5,7 @@ import time
 
 from fastapi.testclient import TestClient
 
-from resume_taylor.sample_data import demo_data
+from job_taylor.sample_data import demo_data
 from support import EXAMPLES_DIR, JOB_TEXT
 
 
@@ -15,7 +15,7 @@ def test_api_requires_token_and_loopback_host(client):
     assert bare.get("/api/projects").status_code == 403
     assert bare.get("/api/projects?t=tok").status_code == 200
     evil = TestClient(client.app, base_url="http://attacker.example")
-    assert evil.get("/api/health", headers={"X-Taylor-Token": "tok"}).status_code == 421
+    assert evil.get("/api/health", headers={"X-Job-Taylor-Token": "tok"}).status_code == 421
 
 
 def test_api_profile_and_resume_flow(client, workspace):

@@ -13,12 +13,12 @@ __pycache__/
 /resume_create/
 /resume_archive/
 
-# Resume Taylor (browser app): per-project data and local state. Never commit.
+# Job Taylor (browser app): per-project data and local state. Never commit.
 /projects/
 /demo_workspace/
 /app_settings.json
-.taylor_port
-.taylor_tmp/
+.job_taylor_port
+.job_taylor_tmp/
 /.venv/
 frontend/node_modules/
 # frontend/dist/ IS committed: it is the prebuilt web app, so users need no Node.js.

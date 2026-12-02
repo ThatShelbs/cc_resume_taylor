@@ -5,8 +5,8 @@ from pathlib import Path
 import docx
 from fastapi.testclient import TestClient
 
-from resume_taylor.api.main import create_app
-from resume_taylor.layout import REPO_ROOT
+from job_taylor.api.main import create_app
+from job_taylor.layout import REPO_ROOT
 
 TESTS_DIR = Path(__file__).resolve().parent
 EXAMPLES_DIR = REPO_ROOT / "examples"
@@ -24,4 +24,4 @@ def write_docx(paragraphs, path):
 def make_client(paths):
     """An API client for a data root, with the session token already set."""
     app = create_app(paths, "tok", extra_hosts={"testserver"})
-    return TestClient(app, headers={"X-Taylor-Token": "tok"})
+    return TestClient(app, headers={"X-Job-Taylor-Token": "tok"})

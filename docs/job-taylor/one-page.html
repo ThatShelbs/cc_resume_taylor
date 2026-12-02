@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Taylor · Brand one-pager</title>
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="visual.css">
+  <style>
+    .sheet { max-width: 920px; margin: 0 auto; background: var(--paper); }
+    .hero { background: linear-gradient(90deg,#101e27 12%,#101e27e8 44%,#101e2720 100%), url("banners/thread-editorial.jpg") right top / cover; color: var(--paper); padding: 45px 56px 50px; }
+    .hero img { width: 184px; }
+    h1 { margin: 28px 0 12px; font-size: clamp(2.1rem, 6.5vw, 3.85rem); line-height: 1.02; letter-spacing: -.055em; font-weight: 670; }
+    h1 em { color: var(--sea); font-family: var(--display); font-weight: 550; }
+    .hero p { max-width: 42ch; color: #dce8e3; }
+    .body { padding: 34px 56px 36px; }
+    h2 { margin-bottom: 13px; font-size: 13px; font-weight: 730; letter-spacing: .12em; text-transform: uppercase; }
+    .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .pillars div { border-top: 2px solid var(--teal); padding-top: 9px; }
+    .pillars div:last-child { border-color: #9b6a29; }
+    .pillars dt { font-weight: 720; font-size: 17px; }
+    .pillars dd, .note p { margin-top: 3px; color: #445554; font-size: 13px; line-height: 1.45; }
+    .planned { color: #754a14; display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .palette { margin-top: 28px; }
+    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .swatch i { display: block; height: 30px; background: var(--chip); border: 1px solid #101e2725; }
+    .swatch b, .swatch small { display: block; }
+    .swatch b { margin-top: 6px; font-size: 12px; }
+    .swatch small { color: #445554; font: 11px/1.5 ui-monospace, monospace; }
+    .notes { margin-top: 27px; padding-top: 16px; border-top: 1px solid #c9d3cb; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .note h2 { margin-bottom: 4px; }
+    @media (max-width: 640px) {
+      .hero, .body { padding-left: 24px; padding-right: 24px; }
+      .pillars, .notes { grid-template-columns: repeat(2, 1fr); }
+      .swatches { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media print {
+      @page { margin: 0; }
+      html, body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .sheet { max-width: 100%; break-inside: avoid; }
+      .hero, .body { padding-left: 40px; padding-right: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="hero">
+      <img src="logos/lockup-reverse.svg" alt="Job Taylor">
+      <h1>Find the role.<br><em>Tailor your story.</em></h1>
+      <p>A job-search workspace for discovering openings, researching employers, and tailoring resumes around real experience.</p>
+    </header>
+    <div class="body">
+      <section>
+        <h2>Product story</h2>
+        <dl class="pillars">
+          <div><dt>Discover</dt><dd>Search web sources for relevant openings.</dd></div>
+          <div><dt>Research</dt><dd>Review the posting and explore sourced company context.</dd></div>
+          <div><dt>Tailor</dt><dd>Build a focused resume from your verified experience.</dd></div>
+          <div><dt>Practice <span class="planned">Planned</span></dt><dd>Rehearse with a simulated hiring manager for a specific opening.</dd></div>
+        </dl>
+      </section>
+      <section class="palette">
+        <h2>Core palette</h2>
+        <div class="swatches">
+          <div class="swatch"><i style="--chip:#101E27" aria-hidden="true"></i><b>Deep Spruce</b><small>#101E27</small></div>
+          <div class="swatch"><i style="--chip:#F7F5EF" aria-hidden="true"></i><b>Warm Paper</b><small>#F7F5EF</small></div>
+          <div class="swatch"><i style="--chip:#14665F" aria-hidden="true"></i><b>Pine Teal</b><small>#14665F</small></div>
+          <div class="swatch"><i style="--chip:#76D8BB" aria-hidden="true"></i><b>Sea Glass</b><small>#76D8BB</small></div>
+          <div class="swatch"><i style="--chip:#E9B96D" aria-hidden="true"></i><b>Stage Brass</b><small>#E9B96D</small></div>
+          <div class="swatch"><i style="--chip:#B8A9DB" aria-hidden="true"></i><b>Dusk Lilac</b><small>#B8A9DB</small></div>
+        </div>
+      </section>
+      <div class="notes">
+        <section class="note"><h2>Mark</h2><p>A threaded needle with a stage-light glint. Use the simplified tile in tabs and shortcuts.</p></section>
+        <section class="note"><h2>Type</h2><p>Inter for everyday use. Fraunces italic for the name and short editorial accents.</p></section>
+        <section class="note"><h2>Voice</h2><p>Clear, grounded, and encouraging. Put company sources and candidate evidence within reach.</p></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

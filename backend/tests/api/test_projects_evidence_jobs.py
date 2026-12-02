@@ -6,13 +6,13 @@ import time
 
 import pytest
 
-from resume_taylor.api.services.jobs import JobManager
-from resume_taylor.api.services.live_checks import lint_result
-from resume_taylor.api.storage import facts as facts_mod
-from resume_taylor.api.storage.projects import NotFound, ProjectError, ProjectStore, guess_company_role
-from resume_taylor.pipeline.guards import load_deny_patterns
-from resume_taylor.pipeline.sources import read_docx_text
-from resume_taylor.sample_data import demo_data
+from job_taylor.api.services.jobs import JobManager
+from job_taylor.api.services.live_checks import lint_result
+from job_taylor.api.storage import facts as facts_mod
+from job_taylor.api.storage.projects import NotFound, ProjectError, ProjectStore, guess_company_role
+from job_taylor.pipeline.guards import load_deny_patterns
+from job_taylor.pipeline.sources import read_docx_text
+from job_taylor.sample_data import demo_data
 from support import JOB_TEXT
 
 # -- project store ---------------------------------------------------------------
