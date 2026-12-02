@@ -7,6 +7,7 @@ import json
 import ssl
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib import robotparser
 from urllib.parse import urlsplit
@@ -19,6 +20,15 @@ CACHE_TTL = 24 * 3600
 DEFAULT_INTERVAL = 1.0
 HOST_INTERVALS = {"www.linkedin.com": 4.0}
 MAX_RETRIES = 2
+BLOCK_SECONDS = 120  # how long a host that kept answering 429 is left alone
+
+
+def _retry_wait(resp, attempt: int) -> float:
+    """Seconds to wait before retrying: the server's Retry-After when it sent a number, else 3s, 6s."""
+    try:
+        return min(float(resp.headers.get("Retry-After", "")), 30.0)
+    except ValueError:
+        return 3.0 * (2 ** attempt)
 
 
 class _NoAlpnContext(ssl.SSLContext):
@@ -57,10 +67,37 @@ class Client:
         self._intervals = {**HOST_INTERVALS, **(intervals or {})}
         self._lock = threading.Lock()
         self._next_slot: dict[str, float] = {}
-        self._blocked: set[str] = set()
+        self._blocked: dict[str, float] = {}  # host -> monotonic time its pause ends
         self._robots: dict[str, robotparser.RobotFileParser | None] = {}
+        self._local = threading.local()
         self.requests = 0
         self.errors: list[str] = []
+
+    # -- what went wrong for one piece of work -----------------------------------------------
+
+    @contextmanager
+    def watch(self):
+        """Collect the trouble (throttling, unreachable hosts, robots refusals) and the facts connectors
+        report (`report`) for requests made by THIS thread inside the block, so a company's pull can tell
+        'the board is empty' from 'the board could not be read'."""
+        previous = getattr(self._local, "watch", None)
+        w = {"trouble": [], "info": {}}
+        self._local.watch = w
+        try:
+            yield w
+        finally:
+            self._local.watch = previous
+
+    def _trouble(self, host: str, kind: str) -> None:
+        w = getattr(self._local, "watch", None)
+        if w is not None:
+            w["trouble"].append((host, kind))
+
+    def report(self, key: str, value) -> None:
+        """A connector tells the current watch something it learned (e.g. the board's real total)."""
+        w = getattr(self._local, "watch", None)
+        if w is not None:
+            w["info"].setdefault(key, value)
 
     # -- rate limiting -----------------------------------------------------------------
 
@@ -76,7 +113,13 @@ class Client:
 
     def is_blocked(self, url_or_host: str) -> bool:
         host = urlsplit(url_or_host).netloc or url_or_host
-        return host in self._blocked
+        until = self._blocked.get(host)
+        if until is None:
+            return False
+        if time.monotonic() >= until:
+            self._blocked.pop(host, None)  # the pause is over: try this host again
+            return False
+        return True
 
     # -- cache -------------------------------------------------------------------------
 
@@ -127,7 +170,8 @@ class Client:
 
     def _request(self, method: str, url: str, *, retries: int = MAX_RETRIES, **kw) -> httpx.Response | None:
         host = urlsplit(url).netloc
-        if host in self._blocked:
+        if self.is_blocked(host):
+            self._trouble(host, "rate_limited")
             return None
         for attempt in range(retries + 1):
             self._wait_turn(host)
@@ -136,15 +180,25 @@ class Client:
                 resp = self._http.request(method, url, **kw)
             except httpx.HTTPError as exc:
                 self.errors.append(f"{host}: {exc.__class__.__name__}")
+                self._trouble(host, "unreachable")
                 return None
             if resp.status_code == 429 or resp.status_code >= 500:
                 if attempt < retries:
-                    self._sleep(2 * (attempt + 1))
+                    self._sleep(_retry_wait(resp, attempt))
                     continue
                 if resp.status_code == 429:
-                    self._blocked.add(host)  # stop hammering this host for the rest of the run
-                    self.errors.append(f"{host}: rate limited, skipped for this run")
+                    # Pause this host for a couple of minutes, then try it again: one throttled burst
+                    # must not turn the rest of the run (or a company's whole board) into "no openings".
+                    self._blocked[host] = time.monotonic() + BLOCK_SECONDS
+                    self.errors.append(f"{host}: rate limited, paused for {BLOCK_SECONDS // 60} minutes")
+                    self._trouble(host, "rate_limited")
+                else:
+                    self.errors.append(f"{host}: server error {resp.status_code}")
+                    self._trouble(host, "server_error")
                 return None
+            if resp.status_code == 403 and not url.endswith("/robots.txt"):
+                self.errors.append(f"{host}: refused (403)")
+                self._trouble(host, "refused")
             return resp
         return None
 
@@ -157,6 +211,7 @@ class Client:
                 return hit
         if robots and not self.allowed_by_robots(url):
             self.errors.append(f"{urlsplit(url).netloc}: disallowed by robots.txt")
+            self._trouble(urlsplit(url).netloc, "robots")
             return None
         resp = self._request("GET", url, params=params, headers=headers)
         if resp is None or resp.status_code != 200:
@@ -184,6 +239,18 @@ class Client:
             return resp.json()
         except ValueError:
             return None
+
+    def post_status(self, url: str, payload: dict) -> tuple[int | None, dict | None]:
+        """(HTTP status, parsed JSON body) of a POST; status None if unreachable. Unlike `post_json`
+        it keeps non-200 answers, for probes that read what an error says."""
+        resp = self._request("POST", url, json=payload)
+        if resp is None:
+            return None, None
+        try:
+            body = resp.json()
+        except ValueError:
+            body = None
+        return resp.status_code, body if isinstance(body, dict) else None
 
     def status(self, url: str) -> int | None:
         """HTTP status of a GET (uncached), or None if unreachable. Used to verify postings."""

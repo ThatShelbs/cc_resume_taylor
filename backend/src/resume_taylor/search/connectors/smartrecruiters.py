@@ -29,6 +29,8 @@ def _list_query(client, route: dict, company: str, q: str, out: list[dict], seen
             params["q"] = q
         data = client.get_json(API.format(token=route["token"]), params=params)
         items = (data or {}).get("content") or []
+        if page == 0 and not q and isinstance(data, dict) and isinstance(data.get("totalFound"), int):
+            client.report("board_total", data["totalFound"])
         for j in items:
             if str(j.get("id", "")) in seen:
                 continue

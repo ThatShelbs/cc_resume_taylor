@@ -84,6 +84,17 @@ Tinley Park|IL|41.57|-87.78;Schiller Park|IL|41.96|-87.87;Bolingbrook|IL|41.70|-
 Hoffman Estates|IL|42.06|-88.12;Bloomingdale|IL|41.94|-88.08;Glen Ellyn|IL|41.88|-88.07;Lombard|IL|41.88|-88.01
 St. Charles|IL|41.91|-88.31;Geneva|IL|41.89|-88.31;Batavia|IL|41.85|-88.31;Lake Barrington|IL|42.21|-88.15
 Round Lake|IL|42.35|-88.09;Antioch|IL|42.48|-88.10;Zion|IL|42.45|-87.84
+Lake in the Hills|IL|42.18|-88.33;Huntley|IL|42.17|-88.43;Carpentersville|IL|42.12|-88.26;Cary|IL|42.21|-88.24
+Fox River Grove|IL|42.20|-88.21;Wauconda|IL|42.26|-88.14;Island Lake|IL|42.28|-88.20;Johnsburg|IL|42.38|-88.24
+Grayslake|IL|42.34|-88.04;Fox Lake|IL|42.40|-88.18;Hampshire|IL|42.10|-88.53;Marengo|IL|42.25|-88.61
+Harvard|IL|42.42|-88.61;Gilberts|IL|42.10|-88.36;West Dundee|IL|42.10|-88.28;East Dundee|IL|42.10|-88.27
+South Elgin|IL|41.99|-88.29;Streamwood|IL|42.03|-88.18;Bartlett|IL|41.99|-88.19;Hanover Park|IL|41.99|-88.15
+Carol Stream|IL|41.91|-88.13;Addison|IL|41.93|-87.99;Elmhurst|IL|41.90|-87.94;Northlake|IL|41.92|-87.90
+Melrose Park|IL|41.90|-87.86;Franklin Park|IL|41.94|-87.86;Mount Prospect|IL|42.06|-87.94;Prospect Heights|IL|42.10|-87.94
+Northfield|IL|42.10|-87.78;Morton Grove|IL|42.04|-87.78;Lincolnwood|IL|42.00|-87.73;Lake Villa|IL|42.42|-88.07
+Twin Lakes|WI|42.52|-88.26;Paddock Lake|WI|42.58|-88.10;Silver Lake|WI|42.55|-88.17;Salem|WI|42.54|-88.10
+Bristol|WI|42.54|-87.97;Somers|WI|42.62|-87.88;Union Grove|WI|42.69|-88.05;Mount Pleasant|WI|42.71|-87.87
+Caledonia|WI|42.80|-87.94;Walworth|WI|42.53|-88.60;Delavan|WI|42.63|-88.64;East Troy|WI|42.78|-88.40
 """
 
 
@@ -118,6 +129,10 @@ def lookup(city: str, state: str) -> tuple[float, float] | None:
 
 
 _CITY_STATE = re.compile(r"([A-Za-z][A-Za-z.' -]{1,40}?),\s*([A-Za-z]{2}|[A-Za-z ]{4,20}?)(?=$|[,;(\-|/]|\s+\d|\s+united|\s+usa|\s+us\b)", re.I)
+_STATE_ALT = "|".join(sorted((re.escape(s) for s in STATES), key=len, reverse=True))
+_CITY_THEN_STATE = re.compile(rf"^([A-Za-z][A-Za-z.' -]{{2,40}}?)\s+({_STATE_ALT}|[A-Z]{{2}})\s*(?:,?\s*(?:usa|us|united states))?$", re.I)
+_NOT_A_CITY = re.compile(r"\b(remote|hybrid|on-?site|office|multiple|locations?|united states|usa|us|"
+                         r"anywhere|home|virtual|field|based|only)\b", re.I)
 _US_DASH = re.compile(r"\bUS-([A-Z]{2})-([A-Za-z .'-]+)", re.I)
 
 
@@ -139,13 +154,28 @@ _NON_US = re.compile(
     re.I,
 )
 _US_WORDS = re.compile(r"\b(united states|usa|u\.s\.)\b|\bUS\b", re.I)
+# Places that are unmistakably outside the US even when a two-letter code after them looks like a US
+# state ("Petah Tikva, IL" is Israel). Names shared with US towns (London, Dublin) are not listed here.
+_NON_US_STRONG = re.compile(
+    r"\b(petah tikva|tel aviv|haifa|jerusalem|israel|bengaluru|bangalore|hyderabad|mumbai|pune|chennai|gurgaon|"
+    r"gurugram|new delhi|noida|kolkata|shanghai|beijing|shenzhen|tokyo|osaka|seoul|korea|vietnam|hanoi|ho chi minh|"
+    r"thailand|bangkok|taiwan|hong kong|malaysia|kuala lumpur|indonesia|jakarta|istanbul|egypt|saudi|dubai|"
+    r"united arab emirates|belgium|austria|finland|helsinki|czech|prague|hungary|budapest|"
+    r"ukraine|russia|chile|ireland|united kingdom|england|scotland|canada|"
+    r"germany|france|spain|italy|netherlands|india|china|japan|singapore|australia|switzerland|sweden|norway|denmark)\b",
+    re.I,
+)
 
 
 def country_of(text: str, state: str | None = None) -> str | None:
-    """'US' when a US state or the US is named, 'other' when a non-US country/city is named, else None."""
-    if state or _US_WORDS.search(text or ""):
+    """'US' when a US state or the US is named, 'other' when a non-US country/city is named, else None.
+    An unmistakably foreign place wins over a state-looking code that follows it."""
+    t = text or ""
+    if _NON_US_STRONG.search(t) and not _US_WORDS.search(t):
+        return "other"
+    if state or _US_WORDS.search(t):
         return "US"
-    return "other" if _NON_US.search(text or "") else None
+    return "other" if _NON_US.search(t) else None
 
 
 def parse_location(raw: str) -> dict:
@@ -175,6 +205,12 @@ def _parse_location(raw: str) -> dict:
                 if st:
                     out["state"] = st
                     break
+        if not out["city"]:  # no comma: "Pleasant Prairie Wisconsin", "Lake in the Hills IL"
+            m = _CITY_THEN_STATE.match(text)
+            if m and not _NOT_A_CITY.search(m.group(1)):
+                st = to_state(m.group(2))
+                if st:
+                    out["city"], out["state"] = m.group(1).strip(" -"), st
     if out["city"] and out["state"]:
         coords = lookup(out["city"], out["state"])
         if coords:

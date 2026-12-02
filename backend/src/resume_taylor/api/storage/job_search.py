@@ -19,7 +19,7 @@ STAGES = ("prospect", "interested", "dismissed")
 DISMISS_REASONS = ("not_interested", "wrong_level", "wrong_location", "pay", "company", "stale", "applied_elsewhere", "other")
 KEEP_ON_MERGE = ("stage", "dismiss_reason", "notes", "project_id", "first_seen")
 # fields the engine adds that the index does not need to keep
-DROP_FROM_INDEX = ("description_text", "parsed_locations", "needs_detail", "apply_links")
+DROP_FROM_INDEX = ("description_text", "parsed_locations", "_parsed_from", "needs_detail", "apply_links")
 
 
 class JobSearchError(ValueError):
@@ -115,8 +115,12 @@ class JobSearchStore:
         out = []
         for t in self.targets():
             r = book.get(t["name"]) or {}
+            last = r.get("last_run") or {}
             out.append({**t, "route": {
                 "status": r.get("status", "unresolved"), "ats": r.get("ats", ""), "job_count": r.get("job_count"),
+                "unconfirmed": bool(r.get("unconfirmed")),
+                "last_total": last.get("board_total"), "last_on_role": last.get("on_role"),
+                "last_checked": last.get("at"), "last_blocked": bool(last.get("blocked")),
                 "verified_at": r.get("verified_at"), "note": r.get("note", ""), "careers_url": r.get("careers_url", ""),
                 "board_url": r.get("board_url") or board_url(r), "search_url": r.get("search_url", ""),
             }})

@@ -41,7 +41,7 @@ resume-taylor-facts = "resume_taylor.pipeline.build_fact_bank:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-resume_taylor = ["resources/*.txt", "resources/*.csv.gz"]
+resume_taylor = ["resources/*.txt", "resources/*.csv.gz", "search/resources/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -16,6 +16,8 @@ def list_jobs(client, route: dict, company: str, queries: list[str]) -> list[dic
                 params={"domain": route["domain"], "start": page * PAGE, "num": PAGE, "query": q},
             )
             items = (data or {}).get("positions") or []
+            if page == 0 and not q and isinstance(data, dict) and isinstance(data.get("count"), int):
+                client.report("board_total", data["count"])
             for j in items:
                 pid = str(j.get("id", ""))
                 if not pid or pid in seen:

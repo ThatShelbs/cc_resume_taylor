@@ -27,14 +27,34 @@ const CLUSTER_SHORT: Record<string, string> = {
 
 interface AddResult { added: string[]; skipped: string[]; over_limit: string[]; total: number }
 
+/** "Workday, 656 open, 41 match you" once a search has run; before that, what discovery saw. */
+function routeLabel(r: Target["route"]): string {
+  const open = r.last_total ?? r.job_count;
+  const head = open != null ? `${atsLabel(r.ats)}, ${open.toLocaleString("en-US")} open` : atsLabel(r.ats);
+  return r.last_on_role != null && r.last_checked ? `${head}, ${r.last_on_role} match you` : head;
+}
+
+function routeDetail(r: Target["route"]): string {
+  const when = r.last_checked ? `Last searched ${new Date(r.last_checked).toLocaleDateString()}. ` : "Not searched yet. ";
+  const blocked = r.last_blocked ? "The last search could not read this site (throttled or unreachable); it is tried again next time. " : "";
+  return `${when}${blocked}"Open" is the board's own count; "match you" is how many fit your roles.`;
+}
+
+/** A company whose job board still needs finding: no route, none confirmed, or only a placeholder. */
+export const needsConnection = (t: Target) =>
+  t.route.status === "failed" || t.route.status === "unresolved" || (t.route.status === "empty" && !!t.route.unconfirmed);
+
 function RouteChip({ t }: { t: Target }) {
   const r = t.route;
   if (r.status === "resolved") {
-    const chip = <Badge variant="success">{atsLabel(r.ats)}{r.job_count !== null ? `, ${r.job_count} postings` : ""}</Badge>;
+    const chip = <Badge variant="success" title={routeDetail(r)}>{routeLabel(r)}</Badge>;
     return r.board_url ? <a href={r.board_url} target="_blank" rel="noreferrer" title="Open the job board">{chip}</a> : chip;
   }
+  if (r.status === "empty" && r.unconfirmed) {
+    return <Badge variant="warning" title={r.note}>Board unconfirmed. Add its careers URL</Badge>;
+  }
   if (r.status === "empty") {
-    return <Badge variant="outline" title={r.note || "Its career site works but lists no openings. It is checked again within a week."}>No openings right now</Badge>;
+    return <Badge variant="outline" title={r.note || "Its career site answered with no openings. It is checked again within a week."}>No openings right now</Badge>;
   }
   if (r.status === "failed") return <Badge variant="warning" title={r.note}>Not found. Add its careers URL</Badge>;
   return <Badge variant="outline">Not checked yet</Badge>;
@@ -151,7 +171,7 @@ export default function CompaniesPage() {
       return n;
     });
 
-  const unresolved = targets.filter((t) => t.route.status !== "resolved").length;
+  const unresolved = targets.filter(needsConnection).length;
 
   return (
     <div className="grid gap-6">

@@ -70,6 +70,13 @@ export interface TargetRoute {
   status: "resolved" | "empty" | "failed" | "unresolved";
   ats: string;
   job_count: number | null;
+  /** An empty board found only by the company's name: probably someone else's placeholder, not "no openings". */
+  unconfirmed?: boolean;
+  /** From the last search: the board's own total, how many matched your roles, when, and whether it was unreadable. */
+  last_total?: number | null;
+  last_on_role?: number | null;
+  last_checked?: string | null;
+  last_blocked?: boolean;
   verified_at: string | null;
   note: string;
   careers_url: string;
@@ -181,7 +188,13 @@ export interface CoverageRow {
   /** Listed postings that were not the wanted role (dropped before scoring). */
   off_role?: number;
   listed?: number;
-  status: "ok" | "empty" | "failed";
+  /** The board's own count of open roles, when it reports one. */
+  board_total?: number | null;
+  /** A few titles that were listed but not your role, so you can see what was set aside. */
+  off_role_samples?: string[];
+  unconfirmed?: boolean;
+  /** ok: read; empty: the site answered with no openings; blocked: could not be read this time; failed: no route. */
+  status: "ok" | "empty" | "blocked" | "failed";
   note: string;
   careers_url?: string;
   search_url?: string;
