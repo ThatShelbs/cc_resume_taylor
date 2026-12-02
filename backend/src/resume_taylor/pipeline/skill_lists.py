@@ -165,36 +165,80 @@ def merge_and_sort_skills(tailored_skills: list, profile_skills: dict, job_text:
     )
 
 
+MAX_SKILL_GROUPS = 5
+MAX_GROUP_LABEL_WORDS = 8
+
+
+def _sorted_group(items: list) -> list:
+    return sorted(items, key=lambda s: s.lower())
+
+
 def build_skill_groups(skills: list, draft: str) -> list | None:
-    """Group the final skills under the category labels the draft used ("**Tools:** a | b"),
-    keeping the final (posting-first) order inside each group. Skills the draft didn't
-    categorize go under "Other". None when the draft had no categories or only one group
-    results, in which case the docx renders a flat line."""
+    """Group the final skills under the headlines the draft used ("**Headline:** a, b"),
+    at most MAX_SKILL_GROUPS of them, in the draft's order, with each group's skills in
+    alphabetical order. A skill the draft didn't categorize joins the smallest group; when
+    the draft used more headlines than allowed, the smallest are folded into the next
+    smallest. None when the draft had no headlines or fewer than two groups result, in
+    which case the docx renders a flat line."""
     category_of = {}
+    order = []
     for line in draft.splitlines():
         match = CATEGORY_LINE_RE.match(line.strip())
         if not match:
             continue
         label = match.group(1).strip()
-        if len(label.split()) > 4:
+        if len(label.split()) > MAX_GROUP_LABEL_WORDS:
             continue
         for raw in _split_skill_items(match.group(2)):
             cleaned = clean_skill_label(raw)
             if cleaned:
                 category_of.setdefault(skill_key(cleaned), label)
+                if label not in order:
+                    order.append(label)
     if not category_of:
         return None
-    groups = {}
+
+    groups = {label: [] for label in order}
+    loose = []
     for skill in skills:
-        groups.setdefault(category_of.get(skill_key(skill), "Other"), []).append(skill)
+        label = category_of.get(skill_key(skill))
+        (groups[label] if label else loose).append(skill)
+    groups = {label: items for label, items in groups.items() if items}
+    if not groups:
+        return None
+    for skill in loose:
+        smallest = min(groups, key=lambda label: len(groups[label]))
+        groups[smallest].append(skill)
+    while len(groups) > MAX_SKILL_GROUPS:
+        by_size = sorted(groups, key=lambda label: len(groups[label]))
+        small, target = by_size[0], by_size[1]
+        groups[target].extend(groups.pop(small))
     if len(groups) < 2:
         return None
-    return [{"label": label, "skills": items} for label, items in groups.items()]
+    return [{"label": label, "skills": _sorted_group(items)} for label, items in groups.items()]
 
 
 def consistent_skill_groups(groups, skills: list) -> list | None:
-    """The groups only if they still describe exactly the current skills list (an edit in
-    the app can change it); otherwise None so the flat list is rendered."""
-    if not groups or {skill_key(s) for s in skills} != {skill_key(s) for g in groups for s in g["skills"]}:
+    """The groups reconciled with the current skills list, which an edit in the app can
+    change: removed skills drop out, newly added ones join the smallest group, and each
+    group stays alphabetical. None (a flat line) when there are no usable groups."""
+    if not groups:
         return None
-    return groups
+    wanted = {skill_key(s): s for s in skills}
+    kept = {}
+    rebuilt = []
+    for group in groups:
+        items = []
+        for skill in group["skills"]:
+            key = skill_key(skill)
+            if key in wanted and key not in kept:
+                kept[key] = True
+                items.append(wanted[key])
+        if items:
+            rebuilt.append({"label": group["label"], "items": items})
+    if len(rebuilt) < 2:
+        return None
+    for key, skill in wanted.items():
+        if key not in kept:
+            min(rebuilt, key=lambda g: len(g["items"]))["items"].append(skill)
+    return [{"label": g["label"], "skills": _sorted_group(g["items"])} for g in rebuilt]

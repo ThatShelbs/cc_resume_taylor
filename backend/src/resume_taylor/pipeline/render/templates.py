@@ -80,7 +80,7 @@ TEMPLATES = {
         section_space_before=11,
         contact_space_after=8,
         entry_layout="title_first",
-        skills_separator=" | ",
+        skills_separator=", ",
     ),
     "compact": TemplateSpec(
         key="compact",
@@ -109,7 +109,7 @@ TEMPLATES = {
         bullet_indent=0.18,
         job_space_after=5,
         contact_space_after=6,
-        skills_separator=" | ",
+        skills_separator=", ",
     ),
 }
 

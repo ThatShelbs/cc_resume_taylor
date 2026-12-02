@@ -34,18 +34,28 @@ def test_title_warning_only_when_the_title_is_not_the_candidates_own():
     )
 
 
-def test_skill_groups_follow_the_draft_and_fall_back_when_edited():
-    draft = "**Tools:** Python | SQL\n**Leadership:** Team Leadership\n"
-    skills = ["Python", "Team Leadership", "SQL", "Git"]
+def test_skill_groups_follow_the_draft_alphabetized_and_reconcile_edits():
+    draft = "**Tools:** SQL | Python\n**Leadership:** Team Leadership\n"
+    skills = ["SQL", "Team Leadership", "python", "Git"]
     groups = build_skill_groups(skills, draft)
     assert groups == [
-        {"label": "Tools", "skills": ["Python", "SQL"]},
-        {"label": "Leadership", "skills": ["Team Leadership"]},
-        {"label": "Other", "skills": ["Git"]},
+        {"label": "Tools", "skills": ["python", "SQL"]},
+        {"label": "Leadership", "skills": ["Git", "Team Leadership"]},  # uncategorized Git joins the smallest group
     ]
-    assert consistent_skill_groups(groups, skills) == groups
-    assert consistent_skill_groups(groups, [*skills, "Rust"]) is None, "an edited list renders flat"
+    assert consistent_skill_groups(groups, [s for s in skills if s != "Git"] + ["Rust"]) == [
+        {"label": "Tools", "skills": ["python", "SQL"]},
+        {"label": "Leadership", "skills": ["Rust", "Team Leadership"]},
+    ]
     assert build_skill_groups(skills, "no categories here") is None
+
+
+def test_skill_groups_are_capped_at_five():
+    draft = "".join(f"**Area {i}:** Skill {i}a, Skill {i}b\n" for i in range(7))
+    skills = [f"Skill {i}{c}" for i in range(7) for c in "ab"]
+    groups = build_skill_groups(skills, draft)
+    assert len(groups) == 5
+    assert sorted(s for g in groups for s in g["skills"]) == sorted(skills)
+    assert all(g["skills"] == sorted(g["skills"], key=str.lower) for g in groups)
 
 
 def test_grouped_skills_render_as_labeled_lines(tmp_path):
@@ -65,7 +75,10 @@ def test_grouped_skills_render_as_labeled_lines(tmp_path):
     }
     build_docx(data, out)
     texts = [p.text for p in docx.Document(str(out)).paragraphs]
-    assert "Tools: Python" in texts and "Leadership: Team Leadership" in texts
+    i = texts.index("Tools")
+    assert texts[i + 1] == "Python"
+    j = texts.index("Leadership")
+    assert texts[j + 1] == "Team Leadership"
 
 
 def test_voice_pass_rewrites_must_keep_numbers_and_stay_short():
