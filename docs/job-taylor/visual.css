@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "Inter Variable";
+  src: url("../../frontend/dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2") format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Fraunces Variable";
+  src: url("../../frontend/dist/assets/fraunces-latin-wght-italic-Py8at3oI.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+}
+:root {
+  --spruce: #101e27;
+  --paper: #f7f5ef;
+  --teal: #14665f;
+  --sea: #76d8bb;
+  --brass: #e9b96d;
+  --lilac: #b8a9db;
+  --sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --display: "Fraunces Variable", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e6eae5; color: var(--spruce); font: 16px/1.5 var(--sans); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+img { display: block; max-width: 100%; }
+a { color: var(--teal); }
+

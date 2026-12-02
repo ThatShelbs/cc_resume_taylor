@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from resume_taylor.api.storage.job_search import JobSearchStore
-from resume_taylor.search.dedupe import dedupe
-from resume_taylor.search.normalize import new_posting, norm_company, same_company
+from job_taylor.api.storage.job_search import JobSearchStore
+from job_taylor.search.dedupe import dedupe
+from job_taylor.search.normalize import new_posting, norm_company, same_company
 
 
 @pytest.mark.parametrize("a,b", [

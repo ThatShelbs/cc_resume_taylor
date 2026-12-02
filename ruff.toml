@@ -13,4 +13,4 @@ ignore = [
 ]
 
 [lint.isort]
-known-first-party = ["resume_taylor"]
+known-first-party = ["job_taylor"]

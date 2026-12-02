@@ -72,7 +72,7 @@ export default function PipelinePage() {
         icon={KanbanSquare}
         title="Nothing on the board yet"
         description="Run a search and mark roles as Interested, or tailor a resume for one. Every application, from prospect to offer, shows up here."
-        action={<Button asChild variant="gradient"><Link to={ROUTES.jobSearch}>Find roles</Link></Button>}
+        action={<Button asChild variant="gradient"><Link to={ROUTES.jobSearch}>Find jobs</Link></Button>}
       />
     );
   }

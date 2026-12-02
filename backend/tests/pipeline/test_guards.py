@@ -1,13 +1,13 @@
 """The deterministic validation/correction guards."""
 
-from resume_taylor.pipeline.guards import (
+from job_taylor.pipeline.guards import (
     find_deny_violations,
     fix_years_of_experience,
     load_deny_patterns,
     remove_em_dashes,
     strip_cross_employer_mentions,
 )
-from resume_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.runtime import WARNINGS
 from support import DENY_FIXTURE
 
 
@@ -48,7 +48,7 @@ def test_strip_cross_employer_mentions():
 
 
 def test_drop_unverified_skills_removes_hard_skills_and_keeps_supported_and_soft_ones(capsys):
-    from resume_taylor.pipeline.guards import drop_unverified_skills
+    from job_taylor.pipeline.guards import drop_unverified_skills
 
     source = "Led a team of analysts. Built Python and SQL pipelines. Presented to executives."
     skills = ["Python", "Databricks", "PHP", "R", "Go", "Stakeholder Management", "SQL (Postgres)"]
@@ -59,6 +59,6 @@ def test_drop_unverified_skills_removes_hard_skills_and_keeps_supported_and_soft
 
 
 def test_drop_unverified_skills_drops_soft_skills_without_any_leadership_evidence():
-    from resume_taylor.pipeline.guards import drop_unverified_skills
+    from job_taylor.pipeline.guards import drop_unverified_skills
 
     assert drop_unverified_skills(["Executive Influence", "SQL"], "Wrote SQL reports.") == ["SQL"]

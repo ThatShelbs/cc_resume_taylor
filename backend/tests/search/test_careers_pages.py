@@ -7,12 +7,12 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search import discovery
-from resume_taylor.search import render as rendering
-from resume_taylor.search.connectors import careers_page
-from resume_taylor.search.http import Client
-from resume_taylor.search.routes import RouteBook, board_url, careers_link, is_company_page
+from job_taylor.search import claude as claude_mod
+from job_taylor.search import discovery
+from job_taylor.search import render as rendering
+from job_taylor.search.connectors import careers_page
+from job_taylor.search.http import Client
+from job_taylor.search.routes import RouteBook, board_url, careers_link, is_company_page
 
 PFIZER = ('<html><a href="https://pfizer.wd1.myworkdayjobs.com/PfizerCareers/page/61cd8c398601100158e598894f100000">'
           'Join Our Talent Community</a><a href="https://www.linkedin.com/company/pfizer/jobs">LinkedIn</a></html>')
@@ -138,7 +138,7 @@ def test_careers_page_backfill_asks_once_and_skips_job_boards(tmp_path, monkeypa
 def test_search_run_links_every_posting_to_the_company_careers_page(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from resume_taylor.search import run
+    from job_taylor.search import run
 
     monkeypatch.setattr(claude_mod, "ask", lambda *a, **k: None)
     job = {"id": 11, "title": "Director of Operations", "absolute_url": "https://job-boards.greenhouse.io/initech/jobs/11",
@@ -163,7 +163,7 @@ def test_tls_context_verifies_certificates_and_offers_no_alpn():
     """Cloudflare (in front of every Workday board) answers httpx's ALPN 'http/1.1' handshake with 429."""
     import ssl
 
-    from resume_taylor.search.http import tls_context
+    from job_taylor.search.http import tls_context
 
     ctx = tls_context()
     ctx.set_alpn_protocols(["http/1.1"])  # what httpcore does on every connection: ignored

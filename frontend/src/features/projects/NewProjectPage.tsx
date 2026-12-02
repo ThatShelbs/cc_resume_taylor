@@ -156,7 +156,7 @@ export default function NewProjectPage() {
       </Button>
       <PageHeader
         title="New project"
-        description="Paste the job posting you're applying to. Resume Taylor tailors your real experience to it, and every claim stays traceable to your own materials."
+        description="Paste the job posting you're applying to. Job Taylor tailors your real experience to it, and every claim stays traceable to your own materials."
       />
 
       {!ready && (
@@ -280,10 +280,10 @@ export default function NewProjectPage() {
               </label>
               <label className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
                 <span>
-                  <span className="block text-sm font-medium">Interview me first</span>
+                  <span className="block text-sm font-medium">Start with an Experience Check-In</span>
                   <span className="block text-xs text-muted-foreground">3 or 4 quick questions for a stronger match</span>
                 </span>
-                <Switch checked={effectiveInterview} onCheckedChange={setInterview} aria-label="Interview me before generating" />
+                <Switch checked={effectiveInterview} onCheckedChange={setInterview} aria-label="Start with an Experience Check-In" />
               </label>
             </CardContent>
           </Card>
@@ -296,7 +296,7 @@ export default function NewProjectPage() {
               loading={create.isPending && create.variables !== "draft"}
               onClick={() => create.mutate(effectiveInterview ? "interview" : "generate")}
             >
-              {effectiveInterview ? <MessageSquareQuote /> : <Sparkles />} {effectiveInterview ? "Interview, then generate" : "Save and generate"}
+              {effectiveInterview ? <MessageSquareQuote /> : <Sparkles />} {effectiveInterview ? "Check in, then generate" : "Save and generate"}
             </Button>
             <Button variant="outline" disabled={tooShort} loading={create.isPending && create.variables === "draft"} onClick={() => create.mutate("draft")}>
               Save as draft

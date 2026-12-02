@@ -1,7 +1,7 @@
 """Company briefs keep only what carries a real source link, and are cached for a week."""
 
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search import research
+from job_taylor.search import claude as claude_mod
+from job_taylor.search import research
 
 BRIEF = {"companies": [{
     "name": "Acme", "snapshot": "Acme makes industrial sensors.", "snapshot_url": "https://acme.com/about",

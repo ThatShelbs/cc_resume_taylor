@@ -2,10 +2,10 @@
 
 import docx
 
-from resume_taylor.pipeline.guards_quality import normalize_text, warn_ai_tells, warn_bullet_quality
-from resume_taylor.pipeline.render.ats_lint import lint_docx
-from resume_taylor.pipeline.render.docx_builder import build_docx
-from resume_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.guards_quality import normalize_text, warn_ai_tells, warn_bullet_quality
+from job_taylor.pipeline.render.ats_lint import lint_docx
+from job_taylor.pipeline.render.docx_builder import build_docx
+from job_taylor.pipeline.runtime import WARNINGS
 
 
 def _warnings_after(fn, *args):

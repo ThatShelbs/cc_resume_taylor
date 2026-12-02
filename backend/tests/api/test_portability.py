@@ -1,7 +1,8 @@
 """Portability: the API key, the data root, and the sample data."""
 
-from resume_taylor.api.storage import credentials as credentials_mod
-from resume_taylor.api.storage.paths import Paths, default_data_root
+from job_taylor.api.storage import credentials as credentials_mod
+from job_taylor.api.storage import paths as paths_mod
+from job_taylor.api.storage.paths import Paths, default_data_root, migrate_legacy_data_root
 from support import make_client
 
 FAKE_KEY = "sk-ant-api03-" + "A1b2C3d4E5" * 3
@@ -24,11 +25,56 @@ def test_api_key_reaches_jobs_and_logs_are_redacted(workspace):
 
 
 def test_default_data_root_is_outside_the_repo(monkeypatch, tmp_path):
+    monkeypatch.delenv("JOB_TAYLOR_DATA", raising=False)
     monkeypatch.delenv("RESUME_TAYLOR_DATA", raising=False)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    assert default_data_root() == tmp_path / "ResumeTaylor"
-    monkeypatch.setenv("RESUME_TAYLOR_DATA", str(tmp_path / "mine"))
+    assert default_data_root() == tmp_path / "JobTaylor"
+    monkeypatch.setenv("JOB_TAYLOR_DATA", str(tmp_path / "mine"))
     assert default_data_root() == (tmp_path / "mine").resolve()
+    monkeypatch.delenv("JOB_TAYLOR_DATA")
+    monkeypatch.setenv("RESUME_TAYLOR_DATA", str(tmp_path / "old-override"))
+    assert default_data_root() == (tmp_path / "old-override").resolve()
+    assert migrate_legacy_data_root() is None
+
+
+def _no_overrides(monkeypatch, base):
+    monkeypatch.delenv("JOB_TAYLOR_DATA", raising=False)
+    monkeypatch.delenv("RESUME_TAYLOR_DATA", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(base))
+
+
+def test_resume_taylor_data_folder_is_moved_once(monkeypatch, tmp_path):
+    _no_overrides(monkeypatch, tmp_path)
+    legacy = tmp_path / "ResumeTaylor"
+    (legacy / "projects").mkdir(parents=True)
+    (legacy / "secrets.json").write_text("{}")
+    assert default_data_root() == legacy  # not moved yet: keep using it
+    assert "Moved" in migrate_legacy_data_root()
+    assert not legacy.exists()
+    assert (tmp_path / "JobTaylor" / "secrets.json").read_text() == "{}"
+    assert default_data_root() == tmp_path / "JobTaylor"
+    assert migrate_legacy_data_root() is None  # nothing left to do
+
+
+def test_existing_job_taylor_folder_wins_and_nothing_is_moved(monkeypatch, tmp_path):
+    _no_overrides(monkeypatch, tmp_path)
+    (tmp_path / "ResumeTaylor").mkdir()
+    (tmp_path / "JobTaylor").mkdir()
+    assert migrate_legacy_data_root() is None
+    assert default_data_root() == tmp_path / "JobTaylor"
+    assert (tmp_path / "ResumeTaylor").exists()
+
+
+def test_failed_move_keeps_using_the_old_folder(monkeypatch, tmp_path):
+    _no_overrides(monkeypatch, tmp_path)
+    (tmp_path / "ResumeTaylor").mkdir()
+
+    def locked(*_):
+        raise PermissionError(13, "in use")
+
+    monkeypatch.setattr(paths_mod.os, "rename", locked)
+    assert "still using" in migrate_legacy_data_root()
+    assert default_data_root() == tmp_path / "ResumeTaylor"
 
 
 def test_sample_data_loads_only_into_an_empty_folder_and_clears(tmp_path):

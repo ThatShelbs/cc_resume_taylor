@@ -1,6 +1,6 @@
 """The pipeline as a command: end to end against a fake `claude`, and --render-json.
 
-`run_cli` starts a real subprocess with `python -m resume_taylor.pipeline` (the same entry
+`run_cli` starts a real subprocess with `python -m job_taylor.pipeline` (the same entry
 point people use), with a stand-in `claude` first on PATH.
 """
 
@@ -11,9 +11,9 @@ import sys
 
 import pytest
 
-from resume_taylor.claude_cli import clean_subprocess_env
-from resume_taylor.layout import REPO_ROOT
-from resume_taylor.sample_data import demo_data
+from job_taylor.claude_cli import clean_subprocess_env
+from job_taylor.layout import REPO_ROOT
+from job_taylor.sample_data import demo_data
 from support import DENY_FIXTURE, EXAMPLES_DIR, write_docx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +34,7 @@ def fake_claude_env(tmp_path):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("CLAUDE", "ANTHROPIC"))}
     env["PATH"] = str(bin_dir) + os.pathsep + env["PATH"]
     env["PYTHONIOENCODING"] = "utf-8"
-    env.pop("TAYLOR_PROGRESS", None)
+    env.pop("JOB_TAYLOR_PROGRESS", None)
     return env
 
 
@@ -55,7 +55,7 @@ def inputs(tmp_path):
     ]
 
 
-PIPELINE = [sys.executable, "-m", "resume_taylor.pipeline"]
+PIPELINE = [sys.executable, "-m", "job_taylor.pipeline"]
 
 
 def run_cli(args, env):
@@ -68,7 +68,7 @@ def run_cli(args, env):
 def test_generate_end_to_end_with_a_fake_claude(tmp_path, inputs, fake_claude_env):
     out, arch, result_json = tmp_path / "out", tmp_path / "arch", tmp_path / "result.json"
     args = [*inputs, "--out-dir", out, "--archive-dir", arch, "--result-json", result_json, "--no-pdf", "--cover-letter"]
-    proc = run_cli(args, {**fake_claude_env, "TAYLOR_PROGRESS": "1"})
+    proc = run_cli(args, {**fake_claude_env, "JOB_TAYLOR_PROGRESS": "1"})
     assert proc.returncode == 0, proc.stdout + proc.stderr
     for stage in ("preparing", "drafting", "structuring", "validating", "cover_letter", "rendering", "done"):
         assert f"::stage {stage}" in proc.stdout
@@ -107,7 +107,7 @@ def test_generate_aborts_on_a_never_claim_hit(tmp_path, inputs, fake_claude_env)
     out = tmp_path / "out"
     proc = run_cli(
         [*inputs, "--out-dir", out, "--archive-dir", tmp_path / "arch", "--no-pdf"],
-        {**fake_claude_env, "FAKE_CLAUDE_MODE": "prohibited", "TAYLOR_PROGRESS": "1"},
+        {**fake_claude_env, "FAKE_CLAUDE_MODE": "prohibited", "JOB_TAYLOR_PROGRESS": "1"},
     )
     assert proc.returncode != 0
     assert "::deny " in proc.stdout and "Nothing was archived or overwritten" in proc.stderr
@@ -115,7 +115,7 @@ def test_generate_aborts_on_a_never_claim_hit(tmp_path, inputs, fake_claude_env)
 
 
 def test_entry_points_all_answer_help():
-    for module in ("resume_taylor.pipeline", "resume_taylor.pipeline.build_fact_bank", "resume_taylor"):
+    for module in ("job_taylor.pipeline", "job_taylor.pipeline.build_fact_bank", "job_taylor"):
         proc = subprocess.run([sys.executable, "-m", module, "--help"], capture_output=True, text=True, encoding="utf-8",
                               cwd=str(REPO_ROOT), env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "backend" / "src")})
         assert proc.returncode == 0 and "usage:" in proc.stdout, module
@@ -132,7 +132,7 @@ def render(workspace, result_path, out_dir, *extra):
          "--render-json", str(result_path), "--result-json", str(result_path),
          "--out-dir", str(out_dir), "--no-pdf", *extra],
         capture_output=True, text=True, encoding="utf-8", cwd=str(REPO_ROOT),
-        env={**os.environ, "TAYLOR_PROGRESS": "1", "PYTHONIOENCODING": "utf-8"},
+        env={**os.environ, "JOB_TAYLOR_PROGRESS": "1", "PYTHONIOENCODING": "utf-8"},
     )
 
 

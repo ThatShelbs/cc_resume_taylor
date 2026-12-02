@@ -7,13 +7,13 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from resume_taylor.search import check, discovery, filters, geo, normalize, run
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search.connectors import workday
-from resume_taylor.search.http import Client
-from resume_taylor.search.prefs import Preferences
-from resume_taylor.search.relevance import RoleFamily
-from resume_taylor.search.routes import RouteBook, known_route
+from job_taylor.search import check, discovery, filters, geo, normalize, run
+from job_taylor.search import claude as claude_mod
+from job_taylor.search.connectors import workday
+from job_taylor.search.http import Client
+from job_taylor.search.prefs import Preferences
+from job_taylor.search.relevance import RoleFamily
+from job_taylor.search.routes import RouteBook, known_route
 
 NOW = datetime(2026, 11, 16, tzinfo=timezone.utc)
 

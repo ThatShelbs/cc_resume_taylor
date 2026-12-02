@@ -4,9 +4,9 @@ import json
 import textwrap
 import time
 
-from resume_taylor.api.services import pipeline_runner
-from resume_taylor.api.storage import facts as facts_mod
-from resume_taylor.api.storage.paths import Paths
+from job_taylor.api.services import pipeline_runner
+from job_taylor.api.storage import facts as facts_mod
+from job_taylor.api.storage.paths import Paths
 from support import JOB_TEXT
 
 FAKE_INTERVIEW = textwrap.dedent("""\

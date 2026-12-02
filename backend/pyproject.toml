@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "resume-taylor"
+name = "job-taylor"
 version = "1.0.0"
 description = "Tailors a candidate's real career history to one job posting, without stretching the truth."
 readme = "README.md"
@@ -33,15 +33,15 @@ dev = [
 ]
 
 [project.scripts]
-resume-taylor = "resume_taylor.launcher:main"
-resume-taylor-generate = "resume_taylor.pipeline.cli:main"
-resume-taylor-facts = "resume_taylor.pipeline.build_fact_bank:main"
+job-taylor = "job_taylor.launcher:main"
+job-taylor-generate = "job_taylor.pipeline.cli:main"
+job-taylor-facts = "job_taylor.pipeline.build_fact_bank:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-resume_taylor = ["resources/*.txt", "resources/*.csv.gz", "search/resources/*.json"]
+job_taylor = ["resources/*.txt", "resources/*.csv.gz", "search/resources/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

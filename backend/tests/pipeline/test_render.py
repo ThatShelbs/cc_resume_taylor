@@ -3,11 +3,11 @@
 import docx
 import pytest
 
-from resume_taylor.pipeline.render.docx_builder import build_cover_letter_docx, build_docx
-from resume_taylor.pipeline.render.templates import TEMPLATES
-from resume_taylor.pipeline.result import result_to_docx_data
-from resume_taylor.pipeline.sources import read_docx_text
-from resume_taylor.sample_data import demo_data
+from job_taylor.pipeline.render.docx_builder import build_cover_letter_docx, build_docx
+from job_taylor.pipeline.render.templates import TEMPLATES
+from job_taylor.pipeline.result import result_to_docx_data
+from job_taylor.pipeline.sources import read_docx_text
+from job_taylor.sample_data import demo_data
 
 
 def test_build_docx_contains_content(tmp_path):

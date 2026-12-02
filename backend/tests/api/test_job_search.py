@@ -7,9 +7,9 @@ import time
 import httpx
 import pytest
 
-from resume_taylor.api.routers import job_search as js_router
-from resume_taylor.api.storage.paths import Paths
-from resume_taylor.search.http import Client
+from job_taylor.api.routers import job_search as js_router
+from job_taylor.api.storage.paths import Paths
+from job_taylor.search.http import Client
 from support import make_client
 
 POSTING_ID = "abc123def456"
@@ -236,7 +236,7 @@ def test_retired_google_profile_is_cleaned_up(js):
 
 
 def test_search_timeout_grows_with_signed_in_sites(js, monkeypatch):
-    from resume_taylor.api.routers import job_search as jsr
+    from job_taylor.api.routers import job_search as jsr
 
     seen = {}
 
@@ -282,7 +282,7 @@ def test_tailor_passes_the_search_insights_to_the_pipeline(js, monkeypatch):
     ctx = js.app.state.ctx
     hints = ctx.store.dir(r.json()["project"]["id"]) / "posting_insights.txt"
     assert hints.exists() and "Pharma launches" in hints.read_text(encoding="utf-8")
-    from resume_taylor.api.services.pipeline_runner import pipeline_command
+    from job_taylor.api.services.pipeline_runner import pipeline_command
     cmd = pipeline_command(ctx.paths, job_text=hints, out_dir=hints.parent, result_json=hints.parent / "r.json", template="classic",
                            posting_insights=hints)
     assert "--posting-insights" in cmd

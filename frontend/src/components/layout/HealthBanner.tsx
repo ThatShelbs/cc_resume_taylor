@@ -8,7 +8,7 @@ import { api } from "@/lib/api/client";
 import { useSystem } from "@/lib/api/queries";
 import { ROUTES } from "@/lib/routes";
 
-const DISMISS_KEY = "taylor-dismissed-word-banner";
+const DISMISS_KEY = "job-taylor-dismissed-word-banner";
 
 /** System problems that would make generation fail, surfaced up front. */
 export function HealthBanner() {
@@ -38,7 +38,7 @@ export function HealthBanner() {
         <p className="leading-relaxed">
           <span className="font-medium">The Claude Code CLI wasn't found.</span>{" "}
           <span className="text-muted-foreground">
-            Close this window and double-click <code className="rounded bg-background/70 px-1">Launch Resume Taylor.bat</code>{" "}
+            Close this window and double-click <code className="rounded bg-background/70 px-1">Launch Job Taylor.bat</code>{" "}
             again; it installs and signs in for you. You can still edit everything in the meantime.
           </span>
         </p>

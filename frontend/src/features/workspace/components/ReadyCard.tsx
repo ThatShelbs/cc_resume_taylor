@@ -1,19 +1,13 @@
 import { Check, Loader2, Scissors, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { BeadBracelet, Sequins } from "@/components/shared/brand";
+import { Glints, ThreadRule } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useSystem } from "@/lib/api/queries";
 import type { Project } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-
-/** The company's first word for the ready card's bracelet, letters only. */
-function braceletWord(company: string | null | undefined): string {
-  const word = (company ?? "").split(/\s+/)[0]?.replace(/[^\p{L}]/gu, "") ?? "";
-  return word.length >= 2 && word.length <= 9 ? word : "new job";
-}
 
 export function ReadyCard({ project, running, disabled, onGenerate }: { project: Project; running: boolean; disabled?: boolean; onGenerate: () => void }) {
   const { data: system } = useSystem();
@@ -34,14 +28,14 @@ export function ReadyCard({ project, running, disabled, onGenerate }: { project:
   );
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
-      <div className="absolute -right-24 -top-24 size-64 rounded-full bg-gradient-to-br from-brand-pink/25 to-brand-lilac/15 blur-3xl" />
-      <Sequins count={3} />
+      <div className="absolute -right-24 -top-24 size-64 rounded-full bg-gradient-to-br from-brand-sea/25 to-brand-brass/10 blur-3xl" />
+      <Glints count={3} />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-4">
           <div className="bg-brand-gradient flex size-12 items-center justify-center rounded-2xl shadow-lift">
             <Scissors className="size-5" />
           </div>
-          <BeadBracelet text={braceletWord(project.company)} size="sm" />
+          <ThreadRule />
         </div>
         <h2 className="mt-5 text-xl font-semibold tracking-tight">
           Ready to tailor {project.role ? `for ${project.role}` : "this resume"}

@@ -5,9 +5,9 @@ import json
 
 import httpx
 
-from resume_taylor.search import discovery
-from resume_taylor.search.connectors import CONNECTORS
-from resume_taylor.search.http import Client
+from job_taylor.search import discovery
+from job_taylor.search.connectors import CONNECTORS
+from job_taylor.search.http import Client
 
 RECRUITEE = {"offers": [{
     "id": 2832667, "title": "Director of Operations", "company_name": "Acme", "city": "Chicago", "state_code": "IL",

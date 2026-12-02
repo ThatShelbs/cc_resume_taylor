@@ -1,22 +1,22 @@
 """
 Build a self-contained demo workspace (default: ./demo_workspace) around the
-fictional persona in resume_taylor/sample_data/demo_data.py: profile, base resume, fact bank,
+fictional persona in job_taylor/sample_data/demo_data.py: profile, base resume, fact bank,
 never-claim list, and three projects at different stages. Two come with a
 hand-written (truthful to the persona) result rendered through the real
 pipeline, so the app looks lived-in without any Claude calls.
 
     python scripts/make_demo_workspace.py
-    python -m resume_taylor --data-root demo_workspace
+    python -m job_taylor --data-root demo_workspace
 """
 
 import argparse
 import sys
 from pathlib import Path
 
-from resume_taylor.api.services.demo import seed_workspace
-from resume_taylor.api.storage.fs import remove_tree
-from resume_taylor.api.storage.paths import Paths
-from resume_taylor.layout import REPO_ROOT
+from job_taylor.api.services.demo import seed_workspace
+from job_taylor.api.storage.fs import remove_tree
+from job_taylor.api.storage.paths import Paths
+from job_taylor.layout import REPO_ROOT
 
 
 def main() -> None:
@@ -34,7 +34,7 @@ def main() -> None:
     paths.ensure()
 
     seed_workspace(paths)
-    print(f"Demo workspace ready at {target}\nRun: python -m resume_taylor --data-root {target.name}")
+    print(f"Demo workspace ready at {target}\nRun: python -m job_taylor --data-root {target.name}")
 
 
 if __name__ == "__main__":

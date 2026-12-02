@@ -1,6 +1,6 @@
 import pytest
 
-from resume_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.runtime import WARNINGS
 
 
 @pytest.fixture(autouse=True)

@@ -6,12 +6,12 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search import discovery, run
-from resume_taylor.search.connectors import careers_page, workday
-from resume_taylor.search.http import Client
-from resume_taylor.search.prefs import Preferences
-from resume_taylor.search.routes import RouteBook
+from job_taylor.search import claude as claude_mod
+from job_taylor.search import discovery, run
+from job_taylor.search.connectors import careers_page, workday
+from job_taylor.search.http import Client
+from job_taylor.search.prefs import Preferences
+from job_taylor.search.routes import RouteBook
 
 
 def make_client(handler):
@@ -134,7 +134,7 @@ def test_a_resolved_route_that_lists_nothing_is_marked_empty_after_a_run(tmp_pat
 
 
 def test_pull_company_drops_off_role_titles_and_counts_them():
-    from resume_taylor.search.relevance import RoleFamily
+    from job_taylor.search.relevance import RoleFamily
 
     handler_jobs = {"jobs": [
         {"id": 1, "title": "Director, Medical Affairs", "absolute_url": "https://x/1", "location": {"name": "Remote"}, "content": ""},

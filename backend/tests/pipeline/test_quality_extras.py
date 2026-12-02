@@ -2,11 +2,11 @@
 
 import docx
 
-from resume_taylor.pipeline.guards_quality import limit_bullets_by_recency, warn_unsupported_title
-from resume_taylor.pipeline.render.docx_builder import build_docx
-from resume_taylor.pipeline.runtime import WARNINGS
-from resume_taylor.pipeline.skill_lists import build_skill_groups, consistent_skill_groups
-from resume_taylor.pipeline.voice_pass import _acceptable
+from job_taylor.pipeline.guards_quality import limit_bullets_by_recency, warn_unsupported_title
+from job_taylor.pipeline.render.docx_builder import build_docx
+from job_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.skill_lists import build_skill_groups, consistent_skill_groups
+from job_taylor.pipeline.voice_pass import _acceptable
 
 
 def _warned(fn, *args):

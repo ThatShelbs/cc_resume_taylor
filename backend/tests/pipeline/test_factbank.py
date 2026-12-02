@@ -1,13 +1,13 @@
 """Fact bank loading and the bullet citations that tie output back to it."""
 
-from resume_taylor.pipeline.factbank import (
+from job_taylor.pipeline.factbank import (
     extract_citations,
     load_fact_bank,
     snap_employer,
     split_citation,
     validate_citations,
 )
-from resume_taylor.pipeline.runtime import WARNINGS
+from job_taylor.pipeline.runtime import WARNINGS
 
 
 def test_split_citation():

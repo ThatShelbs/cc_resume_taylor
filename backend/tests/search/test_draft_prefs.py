@@ -1,8 +1,8 @@
 """Starting search settings: drafted from the resume, never beyond what the documents support."""
 
-from resume_taylor.search import draft_prefs
-from resume_taylor.search.candidate import Candidate
-from resume_taylor.search.prefs import Preferences, resolve_min_level
+from job_taylor.search import draft_prefs
+from job_taylor.search.candidate import Candidate
+from job_taylor.search.prefs import Preferences, resolve_min_level
 
 
 def candidate(**kw) -> Candidate:

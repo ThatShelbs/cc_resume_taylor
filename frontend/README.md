@@ -1,4 +1,4 @@
-# Resume Taylor frontend
+# Job Taylor frontend
 
 Vite + React + TypeScript + Tailwind, with Radix primitives. It talks to the Python
 backend over a token-protected REST API and Server-Sent Events.
@@ -27,7 +27,7 @@ Tests sit next to the code as `*.test.ts[x]`.
 
 ```bash
 npm install
-npm run dev        # hot reload; pair with: python -m resume_taylor --dev
+npm run dev        # hot reload; pair with: python -m job_taylor --dev
 npm run check      # typecheck + lint + tests
 npm run build      # writes dist/, which is committed so users don't need Node.js
 ```

@@ -1,6 +1,6 @@
 ---
 name: job-fit-scoring
-description: Rules for extracting facts from job postings and judging how well a candidate's real evidence fits each one, with quoted proof. Use when scoring or reviewing job-search results. `python -m resume_taylor.search` loads this file's body verbatim as the system prompt for the scoring calls.
+description: Rules for extracting facts from job postings and judging how well a candidate's real evidence fits each one, with quoted proof. Use when scoring or reviewing job-search results. `python -m job_taylor.search` loads this file's body verbatim as the system prompt for the scoring calls.
 ---
 
 # Job fit scoring

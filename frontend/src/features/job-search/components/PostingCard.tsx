@@ -186,7 +186,7 @@ export function PostingCard({
               <Wand2 /> Tailor resume
             </Button>
             {onTailorOptions && (
-              <Button size="sm" variant="gradient" className="rounded-l-none border-l border-white/30 px-2" aria-label="Tailor with options" title="Choose a template, cover letter or interview first"
+              <Button size="sm" variant="gradient" className="rounded-l-none border-l border-white/30 px-2" aria-label="Tailor with options" title="Choose a template, cover letter or Experience Check-In"
                 onClick={() => onTailorOptions(posting)}>
                 <ChevronDown />
               </Button>

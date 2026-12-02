@@ -135,7 +135,7 @@ export function ProjectsPage() {
           <EmptyState
             icon={Briefcase}
             title="Start your first project"
-            description="Paste a job posting and Resume Taylor tailors your real experience to it. Nothing is invented: every bullet traces back to your own materials."
+            description="Pick a role from Job Search or paste a posting. Job Taylor tailors your real experience to it, and nothing is invented: every bullet traces back to your own materials."
             action={
               <Button asChild variant="gradient">
                 <Link to={ROUTES.newProject}>

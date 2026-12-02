@@ -3,28 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="taylor-token" content="__TAYLOR_TOKEN__" />
+    <meta name="job-taylor-token" content="__JOB_TAYLOR_TOKEN__" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Resume Taylor: tailor a truthful resume to every job posting." />
+    <meta name="description" content="Job Taylor: find the role, tailor your story. Search for jobs, tailor a truthful resume to each posting, and track every application." />
+    <meta name="theme-color" content="#101E27" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Resume Taylor</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Job Taylor</title>
     <script>
       // Apply the saved theme before first paint so there's never a flash of
       // the wrong colors. Mirrors src/lib/theme.tsx.
       (function () {
         try {
-          var pref = localStorage.getItem("taylor-theme") || "system";
+          // Settings saved while the app was called Resume Taylor carry over once.
+          ["theme", "sidebar-collapsed", "dismissed-word-banner"].forEach(function (k) {
+            var legacy = localStorage.getItem("taylor-" + k);
+            if (legacy !== null && localStorage.getItem("job-taylor-" + k) === null) localStorage.setItem("job-taylor-" + k, legacy);
+            localStorage.removeItem("taylor-" + k);
+          });
+          var pref = localStorage.getItem("job-taylor-theme") || "system";
           var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.classList.toggle("dark", dark);
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CuNc67wh.js"></script>
+    <script type="module" crossorigin src="/assets/index-C5sXvNfZ.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-DfsjTOzb.js">
     <link rel="modulepreload" crossorigin href="/assets/radix-CeLRTnTv.js">
     <link rel="modulepreload" crossorigin href="/assets/pdf-Ba7JdWTs.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DDsEXggZ.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CgGDjYn6.css">
   </head>
   <body>
     <div id="root"></div>

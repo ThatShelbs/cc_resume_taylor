@@ -6,8 +6,8 @@ import textwrap
 
 import pytest
 
-from resume_taylor.api.storage.paths import Paths
-from resume_taylor.sample_data import demo_data
+from job_taylor.api.storage.paths import Paths
+from job_taylor.sample_data import demo_data
 from support import make_client
 
 FAKE_PIPELINE = textwrap.dedent("""\

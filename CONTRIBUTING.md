@@ -1,6 +1,6 @@
 # Contributing and internals
 
-This page is for people changing the code. If you just want to use Resume Taylor,
+This page is for people changing the code. If you just want to use Job Taylor,
 the [README](README.md) is all you need.
 
 ## Setup for development
@@ -56,7 +56,7 @@ flowchart LR
     Store[("projects/&lt;id&gt;/<br/>result.json · outputs/ · versions/")]
   end
   subgraph Pipeline
-    Gen["resume_taylor.pipeline"]
+    Gen["job_taylor.pipeline"]
     Skill[".claude/skills/<br/>resume-tailoring"]
     CLI["Claude Code CLI"]
     Word["Word (COM)<br/>docx to pdf"]
@@ -73,7 +73,7 @@ flowchart LR
 - **The pipeline stays the single source of truth.** The app keeps your inputs in
   the exact files the command-line pipeline reads (`in_profile*.docx`,
   `in_resume*.docx`, `fact_bank.yaml`, `do_not_claim.txt`), and runs
-  the pipeline (`python -m resume_taylor.pipeline`) as a subprocess for every generation and re-render. The
+  the pipeline (`python -m job_taylor.pipeline`) as a subprocess for every generation and re-render. The
   tailoring rules live only in the `resume-tailoring` skill.
 - **Generation** is a drafting call plus a narrow JSON transcription call, followed by
   deterministic validation (citations, cross-employer mentions, numbers, em dashes,
@@ -89,10 +89,10 @@ flowchart LR
 ```text
 backend/                     the Python side (pip install -e backend)
   pyproject.toml             dependencies, console scripts, pytest config
-  src/resume_taylor/
+  src/job_taylor/
     layout.py, config.py     where things live; settings from the environment / .env
     claude_cli.py            running the `claude` CLI as a text-generation step
-    launcher.py              starts the app and opens the browser (python -m resume_taylor)
+    launcher.py              starts the app and opens the browser (python -m job_taylor)
     pipeline/                the tailoring engine (parsing, Claude calls, guards, output); no web code
       render/                templates, .docx builder, PDF export
     api/                     the FastAPI backend of the web app
@@ -110,7 +110,7 @@ docs/                        brand assets, README screenshots, cached resume bes
 examples/                    anonymized sample inputs (see examples/README.md)
 scripts/                     dev and maintenance scripts (see scripts/README.md)
   windows/                   Doctor, Update and Create Desktop Shortcut helpers
-Launch Resume Taylor.bat     the double-click installer and launcher for non-technical users
+Launch Job Taylor.bat     the double-click installer and launcher for non-technical users
 ```
 
 See [CLAUDE.md](CLAUDE.md) for internals.
@@ -124,7 +124,7 @@ created the first time you run it, and hold personal data. (Older checkouts used
 contents into the matching `workspace/` folders and delete the old ones.)
 
 ```bash
-python -m resume_taylor.pipeline   # or the installed command: resume-taylor-generate
+python -m job_taylor.pipeline   # or the installed command: job-taylor-generate
 ```
 
 | Flag | What it does |
@@ -143,7 +143,7 @@ python -m resume_taylor.pipeline   # or the installed command: resume-taylor-gen
 | `--no-pdf`, `--dry-run`, `--archive-job` | Skip PDF export / write nothing / archive the posting after a run |
 
 Optional inputs: `workspace/input/fact_bank.yaml` (draft it with
-`resume-taylor-facts`, then edit by hand or in the app) and `do_not_claim.txt` in the repo
+`job-taylor-facts`, then edit by hand or in the app) and `do_not_claim.txt` in the repo
 root (one case-insensitive regex per line). Optional `.env` settings: `CLAUDE_MODEL`,
 `CLAUDE_EFFORT`, `CLAUDE_TIMEOUT`.
 
@@ -152,9 +152,9 @@ root (one case-insensitive regex per line). Optional `.env` settings: `CLAUDE_MO
 The app runs these as jobs; they also work by hand. All take `--model` and `--effort`, and all inputs are optional so they work before a resume exists.
 
 ```
-python -m resume_taylor.search --out report.json --prefs preferences.json --targets targets.json     --routes company_routes.json --count 5 --depth standard --sources targets,ideated,boards
-python -m resume_taylor.search.suggest --out companies.json --count 30     # ideate target companies
-python -m resume_taylor.search.discover --targets targets.json --routes company_routes.json
+python -m job_taylor.search --out report.json --prefs preferences.json --targets targets.json     --routes company_routes.json --count 5 --depth standard --sources targets,ideated,boards
+python -m job_taylor.search.suggest --out companies.json --count 30     # ideate target companies
+python -m job_taylor.search.discover --targets targets.json --routes company_routes.json
 python scripts/build_places.py     # optional: extend the distance rule to every US place (downloads a Census file)
 ```
 

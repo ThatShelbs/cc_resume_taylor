@@ -5,9 +5,9 @@ import textwrap
 import make_examples
 import pytest
 
-from resume_taylor.api.storage import profile_store, resume_ingest
-from resume_taylor.pipeline.parsing import parse_applicant_info, parse_prior_resume, parse_profile_skills
-from resume_taylor.pipeline.sources import docx_paras
+from job_taylor.api.storage import profile_store, resume_ingest
+from job_taylor.pipeline.parsing import parse_applicant_info, parse_prior_resume, parse_profile_skills
+from job_taylor.pipeline.sources import docx_paras
 
 
 def test_profile_round_trip(workspace, tmp_path):

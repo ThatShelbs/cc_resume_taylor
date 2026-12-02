@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import httpx
 
-from resume_taylor.search import claude as claude_mod
-from resume_taylor.search import run
-from resume_taylor.search.connectors import roberthalf as rh
-from resume_taylor.search.http import Client
-from resume_taylor.search.score import source_points
+from job_taylor.search import claude as claude_mod
+from job_taylor.search import run
+from job_taylor.search.connectors import roberthalf as rh
+from job_taylor.search.http import Client
+from job_taylor.search.score import source_points
 
 CARD = """
 <rhcl-job-card job-id="00630-0013542640-usen" variant="card">
