@@ -58,11 +58,21 @@ def _anchors(prefs: Preferences) -> list[tuple[float, float]]:
 DEFAULT_NO_RELOCATE_RADIUS = 60
 
 
+def parsed_locations(p: dict) -> list[dict]:
+    """The posting's locations parsed for the filters. The parse is remembered only for the exact
+    location strings it was made from: hydrating a posting replaces `locations` with the full list, and
+    a parse of the old text must never decide on the new one."""
+    raw = tuple(p.get("locations") or [])
+    if p.get("parsed_locations") is None or p.get("_parsed_from") != raw:
+        p["parsed_locations"] = geo.parse_locations(list(raw))
+        p["_parsed_from"] = raw
+    return p["parsed_locations"]
+
+
 def check_location_no_relocation(p: dict, prefs: Preferences) -> tuple[Verdict | None, list[str]]:
     """Non-relocator: reject anything outside the home area (anchors within the radius, allowed
     cities) or outside the country, unless it is remote. Only truly unplaceable locations pass."""
-    locs = p.get("parsed_locations") or geo.parse_locations(p.get("locations", []))
-    p["parsed_locations"] = locs
+    locs = parsed_locations(p)
     mode = p.get("work_mode", "unknown")
     country = prefs.remote_country
     if mode == "remote":
@@ -110,8 +120,7 @@ def check_location(p: dict, prefs: Preferences) -> tuple[Verdict | None, list[st
     has_rule = bool(prefs.home_location or prefs.allowed_cities or prefs.remote_states)
     if not has_rule:
         return None, []
-    locs = p.get("parsed_locations") or geo.parse_locations(p.get("locations", []))
-    p["parsed_locations"] = locs
+    locs = parsed_locations(p)
     mode = p.get("work_mode", "unknown")
     states = {s.upper() for s in (p.get("remote_states") or [])} | {l["state"] for l in locs if l["state"]}
     if mode == "remote":

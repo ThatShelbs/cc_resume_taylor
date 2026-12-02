@@ -81,9 +81,11 @@ const FILTER_CHIPS: { key: keyof Filters; label: string; hint: string }[] = [
   { key: "careersOnly", label: "Not on LinkedIn", hint: "Listed on the company's own site only, which usually means fewer applicants" },
 ];
 
-function coverageStatus(c: { status: string; note: string }): { text: string; tone: string } {
+function coverageStatus(c: { status: string; note: string; unconfirmed?: boolean }): { text: string; tone: string } {
   if (c.status === "ok") return { text: "Connected", tone: "text-success" };
+  if (c.status === "empty" && c.unconfirmed) return { text: "Board unconfirmed", tone: "text-warning" };
   if (c.status === "empty") return { text: "No openings right now", tone: "text-muted-foreground" };
+  if (c.status === "blocked") return { text: "Could not read this time. Tried again next search", tone: "text-warning" };
   return { text: c.note || "Not connected", tone: "text-warning" };
 }
 
@@ -318,8 +320,10 @@ export default function DiscoverPage() {
                             )}
                           </td>
                           <td>{c.ats ? atsLabel(c.ats) : "None found"}</td>
-                          <td className="tabular-nums">{c.count}{c.listed !== undefined ? ` / ${c.listed}` : ""}</td>
-                          <td className={st.tone}>{st.text}</td>
+                          <td className="tabular-nums" title={c.off_role_samples?.length ? `Set aside as not your role, for example: ${c.off_role_samples.join("; ")}` : undefined}>
+                            {c.count}{c.listed !== undefined ? ` / ${c.listed}` : ""}{c.board_total != null ? ` (of ${c.board_total.toLocaleString("en-US")} open)` : ""}
+                          </td>
+                          <td className={st.tone} title={c.note || undefined}>{st.text}</td>
                         </tr>
                       );
                     })}

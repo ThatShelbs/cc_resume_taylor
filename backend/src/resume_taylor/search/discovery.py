@@ -21,9 +21,9 @@ from resume_taylor.pipeline.runtime import warn
 
 from . import claude
 from . import render as rendering
-from .connectors import EMPTY_OK, connector_for
+from .connectors import EMPTY_OK, connector_for, workday
 from .normalize import norm_company
-from .routes import RouteBook, is_company_page
+from .routes import RouteBook, is_company_page, known_route
 
 _PATTERNS = [
     ("greenhouse", re.compile(r"(?:boards|job-boards)(?:\.eu)?\.greenhouse\.io/(?:embed/job_board\?for=)?([A-Za-z0-9_-]+)", re.I)),
@@ -129,12 +129,54 @@ def probe(client, company: str) -> tuple[dict, int] | None:
     return None
 
 
+# Workday tenants live on a numbered host (tenant.wd5.myworkdayjobs.com). A question to a tenant that
+# exists with a site name that does not answers 404 "Job_Posting_Site_ID"; a tenant that does not exist
+# on that host answers 422. That makes probing cheap: one request per host, then the site names.
+WORKDAY_HOSTS = ("wd1", "wd5", "wd3", "wd12", "wd103", "wd501", "wd502", "wd115", "wd105", "wd108", "wd10")
+_PROBE_PAYLOAD = {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}
+
+
+def _workday_sites(tenant: str, words: list[str]) -> list[str]:
+    cap = "".join(w.capitalize() for w in words) or tenant.capitalize()
+    sites = ["Careers", "External", f"{cap}Careers", f"{cap}_Careers", f"{tenant}careers", cap, tenant.upper(),
+             "SearchJobs", f"{cap}_External", "External_Career_Site", "ExternalCareerSite", "Global"]
+    seen: set[str] = set()
+    return [s for s in sites if not (s in seen or seen.add(s))]
+
+
+def probe_workday(client, company: str) -> tuple[dict, int] | None:
+    """A Workday career site for the company by trying its name as the tenant on each Workday host.
+    Accepted only when the site lists openings, so the name alone never decides. (route, total) or None."""
+    words = re.findall(r"[a-z0-9]+", _SUFFIX.sub(" ", company.lower()))
+    for tenant in dict.fromkeys(["".join(words), words[0] if words else ""]):
+        if not tenant:
+            continue
+        for wd in WORKDAY_HOSTS:
+            host = f"{tenant}.{wd}.myworkdayjobs.com"
+            exists = False
+            for site in _workday_sites(tenant, words):
+                status, body = client.post_status(f"https://{host}/wday/cxs/{tenant}/{site}/jobs", _PROBE_PAYLOAD)
+                if status == 200 and isinstance(body, dict) and (body.get("total") or 0) > 0:
+                    return {"ats": "workday", "host": host, "tenant": tenant, "site": site}, int(body["total"])
+                if status == 404 and "Job_Posting_Site_ID" in str((body or {}).get("message", "")):
+                    exists = True  # the tenant is here: keep trying site names
+                    continue
+                if not exists:
+                    break  # not a tenant on this host (422) or unreachable: next host
+    return None
+
+
 def validate(client, route: dict, company: str) -> int | None:
-    """Number of postings the route returns, or None if it returns nothing usable."""
+    """Number of postings the route returns, or None if it returns nothing usable. A Workday board
+    reports its real total; 0 there means the board answered and is empty."""
     conn = connector_for(route)
     if not conn:
         return None
     try:
+        if route["ats"] == "workday":
+            total = workday.board_total(client, route)
+            if total is not None:
+                return total
         jobs = conn.list_jobs(client, route, company, [""] if route["ats"] in ("workday", "eightfold") else [])
     except (KeyError, ValueError, TypeError):
         return None
@@ -209,12 +251,27 @@ def discover_routes(client, book: RouteBook, companies: list[dict], *, force: bo
     empty_found: dict[str, dict] = {}  # name -> a working board that lists nothing right now
 
     def work(c):
-        found = _resolve_deterministic(client, c["name"], c.get("careers_url", ""))
-        if not found:
-            return c, None
-        route, method = found
-        count = validate(client, route, c["name"])
-        return c, (route, method, count)
+        """(route, method, count) for the best deterministic answer: a verified seed, then the careers
+        page / board-name probe, then a Workday tenant probe. A board that lists nothing never beats one
+        that lists openings, so an empty name-matched account cannot hide the company's real site."""
+        name = c["name"]
+        seed = known_route(name)
+        if seed:
+            count = validate(client, seed, name)
+            if count:
+                return c, (seed, "seed", count)
+        outcome = None
+        found = _resolve_deterministic(client, name, c.get("careers_url", ""))
+        if found:
+            route, method = found
+            count = validate(client, route, name)
+            outcome = (route, method, count)
+            if count:
+                return c, outcome
+        wd = probe_workday(client, name)
+        if wd:
+            return c, (wd[0], "probe", wd[1])
+        return c, outcome
 
     pending = []
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -229,7 +286,10 @@ def discover_routes(client, book: RouteBook, companies: list[dict], *, force: bo
                 # A board that exists but lists nothing is not an answer: look for the company's own
                 # site next, and only fall back to "no openings" when everything is empty.
                 if found and found[2] == 0:
-                    empty_found[c["name"]] = {**found[0], "careers_url": c.get("careers_url", "")}
+                    # A board that was only matched by the company's name (never reached from its own
+                    # site) and lists nothing is probably someone else's placeholder: say so.
+                    empty_found[c["name"]] = {**found[0], "careers_url": c.get("careers_url", ""),
+                                              **({"unconfirmed": True} if found[1] == "probe" else {})}
                 pending.append(c)
 
     # Claude, with web tools, for what the deterministic steps could not place, plus the careers
@@ -283,8 +343,12 @@ def discover_routes(client, book: RouteBook, companies: list[dict], *, force: bo
                 if c["name"] in empty_found:
                     keep = {**empty_found[c["name"]], "careers_url": url or empty_found[c["name"]].get("careers_url", ""),
                             "careers_url_checked": True, **({"search_url": search} if search else {})}
-                    results[c["name"]] = book.set(c["name"], keep, method="claude", job_count=0, status="empty",
-                                                  note="Career site found, but it lists no openings right now.")
+                    unconfirmed = bool(keep.get("unconfirmed"))
+                    results[c["name"]] = book.set(
+                        c["name"], keep, method="claude", job_count=0, status="empty",
+                        note=("A board with this company's name lists nothing, and its real careers site could not be read. "
+                              "Add its careers URL if you know it." if unconfirmed
+                              else "Career site found, but it lists no openings right now."))
                     progress(f"{c['name']}: {keep['ats']}, no openings right now")
                     continue
                 results[c["name"]] = book.set(c["name"], {"ats": "", "careers_url": url}, method="none", job_count=None,

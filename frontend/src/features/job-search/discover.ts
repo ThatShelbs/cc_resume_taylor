@@ -47,11 +47,13 @@ const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en
 /** "Checked 42 companies' career sites. 1,180 listings were not your role. 64 roles failed your filters." */
 export function runSummary(r: RunReport): { line: string; empty: boolean } {
   const unread = r.coverage.filter((c) => c.status === "failed").length;
-  const idle = r.coverage.filter((c) => c.status === "empty").length;
+  const idle = r.coverage.filter((c) => c.status === "empty" && !c.unconfirmed).length;
+  const blocked = r.coverage.filter((c) => c.status === "blocked").length;
   const parts = [`Checked ${plural(r.coverage.length, "company", "companies")}' career sites`];
   if (r.off_role) parts.push(`${plural(r.off_role, "listing was", "listings were")} not your role`);
   if (r.rejected.length) parts.push(`${plural(r.rejected.length, "role", "roles")} failed your filters`);
   if (idle) parts.push(`${plural(idle, "site has", "sites have")} no openings right now`);
+  if (blocked) parts.push(`${plural(blocked, "site", "sites")} could not be read this time and will be tried again`);
   if (unread) parts.push(`${plural(unread, "site", "sites")} could not be read`);
   return { line: parts.join(". ") + ".", empty: r.coverage.length === 0 && r.results.length === 0 };
 }

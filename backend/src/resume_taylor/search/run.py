@@ -25,7 +25,7 @@ from .connectors.careers_page import search_page
 from .crosswalk import crosswalk, route_from_links
 from .dedupe import dedupe
 from .discovery import discover_routes
-from .filters import apply_filters
+from .filters import _anchors, apply_filters
 from .http import Client
 from .ideation import ideate
 from .normalize import norm_company
@@ -63,29 +63,67 @@ def _read_json(path, default):
         return default
 
 
+BLOCKED = "blocked: "  # prefix of a coverage note that says the site could not be read (not "no openings")
+_TROUBLE_WORDS = {
+    "rate_limited": "was rate limiting requests",
+    "unreachable": "could not be reached",
+    "server_error": "had a server error",
+    "refused": "refused the request",
+    "robots": "does not allow automated reading (robots.txt)",
+}
+
+
+def _trouble_text(trouble: list[tuple[str, str]]) -> str:
+    seen: dict[str, str] = {}
+    for host, kind in trouble:
+        seen.setdefault(f"{host} {_TROUBLE_WORDS.get(kind, kind)}", host)
+    return "; ".join(list(seen)[:3])
+
+
+def pull_company_detail(client, route: dict, name: str, titles: list[str], origin: str, cluster: str = "",
+                        family: RoleFamily | None = None) -> dict:
+    """Everything one company's pull learned: on-role postings (`jobs`), an error, how many listings were
+    not the wanted role (`off_role`, with a few `off_role_samples`), the board's own `board_total` when it
+    reports one, and `blocked`: the site could not be read, which is not the same as having no openings."""
+    out = {"jobs": [], "err": "", "off_role": 0, "off_role_samples": [], "board_total": None, "blocked": False,
+           "trouble": ""}
+    conn = connector_for(route)
+    if not conn:
+        out["err"] = "no connector"
+        return out
+    with client.watch() as w:
+        try:
+            jobs = conn.list_jobs(client, route, name, titles)
+        except (KeyError, ValueError, TypeError) as exc:
+            out["err"] = f"{exc.__class__.__name__}: {exc}"
+            return out
+    if family is not None:
+        out["off_role_samples"] = family.off_role_titles(jobs)
+        jobs, out["off_role"] = family.split(jobs)
+    for p in jobs:
+        p["route"], p["origin"], p["ideated_cluster"] = route, origin, cluster
+    out["jobs"] = jobs
+    out["board_total"] = w["info"].get("board_total")
+    out["trouble"] = _trouble_text(w["trouble"])
+    out["blocked"] = bool(w["trouble"]) and not jobs and not out["off_role"] and out["board_total"] != 0
+    return out
+
+
 def pull_company(client, route: dict, name: str, titles: list[str], origin: str, cluster: str = "",
                  family: RoleFamily | None = None) -> tuple[list[dict], str, int]:
     """(on-role postings, error, how many listed postings were not the wanted role)."""
-    conn = connector_for(route)
-    if not conn:
-        return [], "no connector", 0
-    try:
-        jobs = conn.list_jobs(client, route, name, titles)
-    except (KeyError, ValueError, TypeError) as exc:
-        return [], f"{exc.__class__.__name__}: {exc}", 0
-    off_role = 0
-    if family is not None:
-        jobs, off_role = family.split(jobs)
-    for p in jobs:
-        p["route"], p["origin"], p["ideated_cluster"] = route, origin, cluster
-    return jobs, "", off_role
+    d = pull_company_detail(client, route, name, titles, origin, cluster, family)
+    return d["jobs"], d["err"], d["off_role"]
 
 
-def _coverage_status(route: dict, jobs: list, off_role: int, err: str) -> str:
-    """ok: postings found (or listings exist but none are your role); empty: the site works but lists
-    nothing; failed: no usable route or an error."""
+def _coverage_status(route: dict, jobs: list, off_role: int, err: str, blocked: bool = False) -> str:
+    """ok: postings found (or listings exist but none are your role); empty: the site answered and lists
+    nothing; blocked: the site could not be read this time (throttled, unreachable), so nothing is known
+    about its openings; failed: no usable route or an error."""
     if err or route.get("status") not in ("resolved", "empty"):
         return "failed"
+    if blocked:
+        return "blocked"
     return "ok" if jobs or off_role else "empty"
 
 
@@ -122,10 +160,16 @@ def run_search(args, client: Client | None = None, progress=print) -> dict:
     queries = family.search_terms() or titles  # short role keywords for servers that search
     off_role_total = 0
     timings: dict[str, float] = {}
+    home_unplaced = bool(prefs.relocation == "no" and (prefs.home_location or prefs.anchor_cities) and not _anchors(prefs))
     report: dict = {
         "started": _now().isoformat(timespec="seconds"), "count": count, "depth": prefs.depth, "sources": prefs.sources,
         "tier": cand.tier, "min_level": prefs.min_level, "coverage": [], "rejected": [], "ideated": [], "source_counts": {}, "notes": [],
     }
+
+    if home_unplaced:
+        report["notes"].append("Your home area could not be placed on the map, so nearby cities cannot be matched by distance. "
+                               "Pick a larger nearby city as home in Preferences, or list nearby towns under allowed cities.")
+        warn("Home location could not be placed on the map; distance filtering is off.")
 
     # -- companies: your list plus ideated ones ------------------------------------------------
     stage("ideating")
@@ -152,19 +196,32 @@ def run_search(args, client: Client | None = None, progress=print) -> dict:
     def pull(c):
         route = routes.get(c["name"])
         if not route or route.get("status") not in ("resolved", "empty"):
-            return c, [], (route or {}).get("note") or "no careers page found", 0
-        jobs, err, off = pull_company(client, route, c["name"], queries, c["origin"], c["cluster"], family)
-        return c, jobs, err, off
+            return c, {"jobs": [], "err": (route or {}).get("note") or "no careers page found", "off_role": 0,
+                       "off_role_samples": [], "board_total": None, "blocked": False, "trouble": ""}
+        return c, pull_company_detail(client, route, c["name"], queries, c["origin"], c["cluster"], family)
 
     with ThreadPoolExecutor(max_workers=6) as ex:
-        for c, jobs, err, off in ex.map(pull, companies):
+        for c, d in ex.map(pull, companies):
             route = routes.get(c["name"]) or {}
+            jobs, err, off = d["jobs"], d["err"], d["off_role"]
             off_role_total += off
+            status = _coverage_status(route, jobs, off, err, d["blocked"])
+            if d["blocked"]:
+                note = f"{BLOCKED}{d['trouble']}. Not counted as no openings; it is tried again next search."
+            elif err:
+                note = err
+            elif off and not jobs:
+                note = f"{off} listings, none match your role."
+            else:
+                note = ""
+            if d["trouble"] and jobs and not d["blocked"]:
+                note = note or f"Partly read: {d['trouble']}."
             report["coverage"].append({
                 "company": c["name"], "origin": c["origin"], "ats": route.get("ats", ""), "count": len(jobs),
-                "off_role": off, "listed": len(jobs) + off,
-                "status": _coverage_status(route, jobs, off, err),
-                "note": err or (f"{off} listings, none match your role." if off and not jobs else ""),
+                "off_role": off, "listed": len(jobs) + off, "board_total": d["board_total"],
+                "off_role_samples": d["off_role_samples"],
+                "unconfirmed": bool(route.get("unconfirmed")),
+                "status": status, "note": note,
                 **_links(route, titles[0]),
             })
             pool.extend(jobs)
@@ -172,8 +229,11 @@ def run_search(args, client: Client | None = None, progress=print) -> dict:
             if jobs:
                 progress(f"{c['name']} ({route.get('ats', '')}): {len(jobs)} postings")
     for row in report["coverage"]:
-        if not row["note"]:
-            book.record_run(row["company"], row["listed"])  # a route that lists nothing is rechecked within a week
+        if row["status"] in ("ok", "empty", "blocked"):
+            # What the run saw goes back to the route: its real total, how many matched, and (only when the
+            # board itself reported nothing) that it is empty. A blocked read changes no status.
+            book.record_run(row["company"], row["listed"], board_total=row["board_total"], on_role=row["count"],
+                            blocked=row["status"] == "blocked")
     book.save()
     report["source_counts"]["careers_pages"] = len(pool)
     report["source_counts"]["careers_pages_off_role"] = off_role_total

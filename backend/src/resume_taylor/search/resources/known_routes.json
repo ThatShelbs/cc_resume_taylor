@@ -1,0 +1,18 @@
+{
+  "_comment": "Career sites confirmed live on 2026-11-30 (each answered with its real opening total). Re-validated on first use; a seed that lists nothing is ignored. Company names are matched with normalize.norm_company.",
+  "routes": {
+    "Pfizer": {"ats": "workday", "host": "pfizer.wd1.myworkdayjobs.com", "tenant": "pfizer", "site": "PfizerCareers"},
+    "GSK": {"ats": "workday", "host": "gsk.wd5.myworkdayjobs.com", "tenant": "gsk", "site": "GSKCareers"},
+    "Novartis": {"ats": "workday", "host": "novartis.wd3.myworkdayjobs.com", "tenant": "novartis", "site": "Novartis_Careers"},
+    "AstraZeneca": {"ats": "workday", "host": "astrazeneca.wd3.myworkdayjobs.com", "tenant": "astrazeneca", "site": "Careers"},
+    "Gilead Sciences": {"ats": "workday", "host": "gilead.wd1.myworkdayjobs.com", "tenant": "gilead", "site": "gileadcareers"},
+    "Sanofi": {"ats": "workday", "host": "sanofi.wd3.myworkdayjobs.com", "tenant": "sanofi", "site": "SanofiCareers"},
+    "Amgen": {"ats": "workday", "host": "amgen.wd1.myworkdayjobs.com", "tenant": "amgen", "site": "Careers"},
+    "Merck": {"ats": "workday", "host": "msd.wd5.myworkdayjobs.com", "tenant": "msd", "site": "SearchJobs"},
+    "Regeneron": {"ats": "workday", "host": "regeneron.wd1.myworkdayjobs.com", "tenant": "regeneron", "site": "Careers"},
+    "Bristol Myers Squibb": {"ats": "workday", "host": "bristolmyerssquibb.wd5.myworkdayjobs.com", "tenant": "bristolmyerssquibb", "site": "BMS"},
+    "Eli Lilly": {"ats": "workday", "host": "lilly.wd115.myworkdayjobs.com", "tenant": "lilly", "site": "LLY"},
+    "Takeda": {"ats": "workday", "host": "takeda.wd502.myworkdayjobs.com", "tenant": "takeda", "site": "External"},
+    "Johnson & Johnson":{"ats": "workday", "host": "jj.wd5.myworkdayjobs.com", "tenant": "jj", "site": "JJ"}
+  }
+}

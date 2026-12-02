@@ -16,6 +16,26 @@ _STOP = {
     "i", "ii", "iii", "iv", "v",
 }
 MAX_TERMS = 6
+MAX_QUERIES = 8  # what the most generous server-side search (Workday) takes
+
+# Different words for one function. Both the wanted titles and a posting's title are rewritten to the
+# short form before comparing, so "Director, Machine Learning" is the same role as "Director of ML".
+_CANON = [
+    (re.compile(r"\bmachine[ -]learning\b"), "ml"),
+    (re.compile(r"\b(?:artificial intelligence|generative ai|gen ?ai)\b"), "ai"),
+    (re.compile(r"\bbusiness intelligence\b"), "bi"),
+    (re.compile(r"\bdata scientists?\b"), "data science"),
+    (re.compile(r"\binsights?\b"), "analytics"),
+]
+# The long form to send to servers that search text, where "ml" alone would match little.
+_EXPANSIONS = {"ml": "machine learning", "ai": "artificial intelligence", "bi": "business intelligence"}
+
+
+def _canon(text: str) -> str:
+    text = (text or "").lower()
+    for pat, short in _CANON:
+        text = pat.sub(short, text)
+    return text
 
 
 def _stem(word: str) -> str:
@@ -31,7 +51,7 @@ def _stem(word: str) -> str:
 
 def function_words(phrase: str) -> list[str]:
     """The words of a title that name the work, in order, with level words and filler removed."""
-    words = re.findall(r"[a-z0-9+#]+", (phrase or "").lower())
+    words = re.findall(r"[a-z0-9+#]+", _canon(phrase))
     return [w for w in words if w not in _STOP]
 
 
@@ -70,6 +90,20 @@ class RoleFamily:
         kept = [p for p in postings if self.matches(p.get("title", ""))]
         return kept, len(postings) - len(kept)
 
+    def off_role_titles(self, postings: list[dict], limit: int = 5) -> list[str]:
+        """A few titles the gate turned away, so a person can see what was discarded."""
+        out: list[str] = []
+        for p in postings:
+            t = p.get("title", "")
+            if t and not self.matches(t) and t not in out:
+                out.append(t)
+                if len(out) >= limit:
+                    break
+        return out
+
     def search_terms(self) -> list[str]:
-        """Short queries for APIs that search server-side (Workday, Eightfold, SmartRecruiters)."""
-        return self.terms[:MAX_TERMS]
+        """Short queries for APIs that search server-side (Workday, Eightfold, SmartRecruiters). A bare
+        abbreviation ("ml") is followed by its long form, which searches far better."""
+        base = self.terms[:MAX_TERMS]
+        extra = [_EXPANSIONS[t] for t in base if t in _EXPANSIONS and _EXPANSIONS[t] not in base]
+        return (base + extra)[:MAX_QUERIES]
